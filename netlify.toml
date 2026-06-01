@@ -1,0 +1,56 @@
+[build]
+  publish = "."
+
+# ── Clean URLs ──────────────────────────────────────────────
+[[redirects]]
+  from = "/backoffice"
+  to = "/backoffice.html"
+  status = 200
+
+[[redirects]]
+  from = "/bot"
+  to = "/bot.html"
+  status = 200
+
+[[redirects]]
+  from = "/seo"
+  to = "/seo.html"
+  status = 200
+
+[[redirects]]
+  from = "/cms"
+  to = "/cms.html"
+  status = 200
+
+[[redirects]]
+  from = "/calculator"
+  to = "/index.html"
+  status = 200
+
+# ── Security Headers ────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+# ── Block admin pages from indexing ────────────────────────
+[[headers]]
+  for = "/backoffice.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store, no-cache"
+
+[[headers]]
+  for = "/cms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store, no-cache"

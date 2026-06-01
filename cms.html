@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כרכרה CMS — ניהול תוכן</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0D10;--bg2:#111318;--bg3:#181C24;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--teal:#00D4AA;--teal2:#00A882;--teal-dim:rgba(0,212,170,0.1);--amber:#F5A623;--red:#FF4D6D;--blue:#4D9EFF;--purple:#A78BFA;--text:#E2E0D8;--text2:#888680;--text3:#4A4845;--r:8px;--r2:12px;--sans:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--text);overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.app{display:flex;flex-direction:column;height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:50px;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0}
+.logo{font-size:15px;font-weight:900;color:var(--teal);letter-spacing:-0.3px}
+.logo span{color:var(--amber)}
+.vsep{width:1px;height:20px;background:var(--border2)}
+.cms-badge{background:rgba(167,139,250,0.15);color:var(--purple);font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500}
+.tn-right{display:flex;align-items:center;gap:10px;margin-right:auto}
+.changes-pill{font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(245,166,35,0.12);color:var(--amber);font-weight:500;display:none}
+.pub-btn{padding:8px 18px;border-radius:var(--r);font-size:12px;background:var(--teal);color:#000;border:none;cursor:pointer;font-family:var(--sans);font-weight:700;transition:background 0.15s}
+.pub-btn:hover{background:var(--teal2)}
+.notice{background:rgba(0,212,170,0.06);border-bottom:1px solid rgba(0,212,170,0.1);padding:6px 20px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--teal);flex-shrink:0}
+.workspace{display:flex;flex:1;overflow:hidden}
+.sidebar{width:200px;background:var(--bg2);border-left:1px solid var(--border);flex-shrink:0;overflow-y:auto;padding:8px 0}
+.sb-sec{padding:6px 0}
+.sb-lbl{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:8px 16px 4px}
+.si{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:12px;color:var(--text2);cursor:pointer;border-right:2px solid transparent;transition:all 0.15s}
+.si:hover{background:var(--bg3);color:var(--text)}
+.si.on{color:var(--teal);background:var(--teal-dim);border-right-color:var(--teal);font-weight:500}
+.si-ico{font-size:14px;width:16px;flex-shrink:0}
+.si-tag{margin-right:auto;font-size:8px;padding:1px 5px;border-radius:8px}
+.si-tag.ok{background:rgba(0,212,170,0.12);color:var(--teal)}
+.si-tag.warn{background:rgba(245,166,35,0.12);color:var(--amber)}
+.main{flex:1;overflow:auto;padding:22px 26px;background:var(--bg)}
+.pg{display:none}
+.pg.on{display:block}
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.pg-head h1{font-size:18px;font-weight:500;color:var(--text);margin-bottom:3px}
+.pg-head p{font-size:12px;color:var(--text2)}
+.pg-actions{display:flex;gap:8px;flex-shrink:0}
+.btn{padding:7px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;font-family:var(--sans);border:1px solid var(--border2);background:transparent;color:var(--text2);transition:all 0.15s}
+.btn:hover{background:var(--bg3);color:var(--text)}
+.btn.prim{background:var(--teal);color:#000;border-color:var(--teal);font-weight:600}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:18px;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:7px}
+.cdot{width:6px;height:6px;border-radius:50%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.frow{margin-bottom:12px}
+.frow label{display:block;font-size:10px;font-weight:500;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.field-path{font-family:var(--mono);font-size:9px;color:var(--text3);background:var(--bg3);padding:2px 6px;border-radius:4px;margin-right:6px}
+.frow input,.frow textarea{width:100%;padding:9px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);font-size:13px;font-family:var(--sans);color:var(--text);transition:all 0.15s;resize:vertical}
+.frow textarea{min-height:64px;line-height:1.6}
+.frow input:focus,.frow textarea:focus{outline:none;border-color:var(--teal)}
+.frow input.changed,.frow textarea.changed{border-color:var(--amber);background:rgba(245,166,35,0.04)}
+.char-count{font-size:10px;text-align:left;margin-top:3px;font-family:var(--mono)}
+.cc-ok{color:var(--teal)}.cc-warn{color:var(--amber)}.cc-over{color:var(--red)}
+.tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.tok{background:rgba(0,212,170,0.12);color:var(--teal)}
+.twarn{background:rgba(245,166,35,0.12);color:var(--amber)}
+.terr{background:rgba(255,77,109,0.12);color:var(--red)}
+.preview-wrap{display:flex;gap:18px;align-items:flex-start}
+.preview-wrap .editor{flex:1}
+.live-preview{width:280px;flex-shrink:0;position:sticky;top:0}
+.lp-header{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.site-preview{background:#FDF8F2;border-radius:10px;overflow:hidden;direction:rtl;border:1px solid rgba(42,157,143,0.1)}
+.sp-nav{background:#fff;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(42,157,143,0.1)}
+.sp-logo{font-size:13px;font-weight:900;color:#2A9D8F}
+.sp-logo span{color:#E76F51}
+.sp-cta{background:#2A9D8F;color:#fff;padding:5px 12px;border-radius:20px;font-size:10px;font-weight:700;border:none}
+.sp-hero{padding:16px}
+.sp-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(42,157,143,0.08);color:#2A9D8F;padding:3px 9px;border-radius:20px;font-size:9px;font-weight:600;margin-bottom:8px}
+.sp-h1{font-size:15px;font-weight:900;color:#1A2E44;line-height:1.2;margin-bottom:7px}
+.sp-h1 em{color:#2A9D8F;font-style:normal}
+.sp-desc{font-size:10px;color:#4A6480;line-height:1.6;margin-bottom:10px}
+.sp-btn{background:#2A9D8F;color:#fff;padding:7px 16px;border-radius:20px;font-size:10px;font-weight:700;border:none;cursor:pointer}
+.sp-stats{display:flex;gap:16px;padding-top:10px;border-top:1px solid rgba(42,157,143,0.1);margin-top:10px}
+.sp-sn{font-size:13px;font-weight:900;color:#1A2E44;display:block}
+.sp-sl{font-size:9px;color:#7A95A8}
+.sp-steps{background:#fff;padding:12px 16px;border-top:1px solid rgba(42,157,143,0.06)}
+.sp-step-h{font-size:10px;font-weight:700;color:#1A2E44;margin-bottom:8px}
+.sp-step-item{display:flex;gap:7px;margin-bottom:7px}
+.sp-step-n{width:20px;height:20px;background:rgba(42,157,143,0.1);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#2A9D8F;flex-shrink:0}
+.sp-step-t{font-size:10px;font-weight:600;color:#1A2E44;margin-bottom:1px}
+.sp-step-d{font-size:9px;color:#4A6480;line-height:1.4}
+.sp-dark{background:#1A2E44;padding:12px 16px}
+.sp-dark-h{font-size:11px;font-weight:700;color:#fff;margin-bottom:8px}
+.sp-lchips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sp-lchip{background:rgba(255,255,255,0.05);border-radius:5px;padding:6px 8px;text-align:center}
+.sp-lchip-n{font-size:9px;font-weight:600;color:#fff}
+.sp-lchip-r{font-size:8px;color:#5DCAA5;margin-top:1px}
+.sp-cta-sec{background:#2A9D8F;padding:14px;text-align:center}
+.sp-cta-h{font-size:12px;font-weight:700;color:#fff;margin-bottom:4px}
+.sp-cta-s{font-size:9px;color:rgba(255,255,255,0.7);margin-bottom:10px}
+.sp-cta-b{background:#fff;color:#2A9D8F;padding:6px 16px;border-radius:20px;font-size:10px;font-weight:700;border:none}
+.sp-footer{background:#1A2E44;padding:10px 16px}
+.sp-foot-logo{font-size:12px;font-weight:900;color:#fff;margin-bottom:4px}
+.sp-foot-logo span{color:#5DCAA5}
+.sp-foot-note{font-size:8px;color:rgba(255,255,255,0.3);line-height:1.5}
+.step-card-cms{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.step-card-cms .step-num{width:30px;height:30px;background:var(--teal-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--teal);flex-shrink:0}
+.lender-cms{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.lico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#000;flex-shrink:0}
+.history-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.history-row:last-child{border:none}
+.h-time{color:var(--text3);font-family:var(--mono);font-size:10px;min-width:100px}
+.h-user{font-weight:500;color:var(--text);min-width:90px}
+.h-section{color:var(--purple);font-size:11px;min-width:80px}
+.h-action{color:var(--text2);flex:1}
+.h-restore{padding:3px 9px;border-radius:5px;font-size:10px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--sans)}
+.h-restore:hover{border-color:var(--teal);color:var(--teal)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--teal);border-radius:var(--r);padding:10px 20px;font-size:12px;color:var(--teal);display:none;z-index:9999;font-family:var(--mono);white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.testi-card-cms{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+
+/* Accessibility & Responsive — auto-added */
+@media (max-width: 768px) {
+  .workspace { flex-direction: column; }
+  .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .preview-wrap { flex-direction: column; }
+  .live-preview { width: 100%; position: static; }
+}
+*:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 3px; }
+
+</style>
+</head>
+<body>
+<h1 class="sr-only">כרכרה CMS — מערכת ניהול תוכן, שליטה על כל המלל במיזם</h1>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo">כרכ<span>ר</span>ה</div>
+    <div class="vsep"></div>
+    <div class="cms-badge">CMS — ניהול תוכן</div>
+    <div class="tn-right">
+      <div class="changes-pill" id="changesPill">0 שינויים</div>
+      <button class="btn" onclick="previewSite()">תצוגה מקדימה</button>
+      <button class="pub-btn" onclick="publishAll()">פרסם לאוויר ↑</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <i class="ti ti-edit" style="font-size:13px"></i>
+    כל שינוי מתעדכן בתצוגה המקדימה בזמן אמת — לחץ <strong style="margin:0 3px">פרסם לאוויר</strong> להפעלה בפרודקשן
+  </div>
+
+  <main id="main-content" role="main"><div class="workspace">
+    <div class="sidebar">
+      <div class="sb-sec">
+        <div class="sb-lbl">דף הבית</div>
+        <div class="si on" id="si-hero" onclick="nav('hero',this)"><span class="si-ico">◎</span>Hero<span class="si-tag ok">ראשי</span></div>
+        <div class="si" id="si-steps" onclick="nav('steps',this)"><span class="si-ico">◈</span>שלבים</div>
+        <div class="si" id="si-lenders" onclick="nav('lenders',this)"><span class="si-ico">◆</span>גופים מממנים</div>
+        <div class="si" id="si-testi" onclick="nav('testi',this)"><span class="si-ico">◇</span>ביקורות</div>
+        <div class="si" id="si-cta" onclick="nav('cta',this)"><span class="si-ico">▷</span>CTA</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">עמודים</div>
+        <div class="si" id="si-calc" onclick="nav('calc',this)"><span class="si-ico">▦</span>מחשבון</div>
+        <div class="si" id="si-results" onclick="nav('results',this)"><span class="si-ico">▤</span>תוצאות</div>
+        <div class="si" id="si-contact" onclick="nav('contact',this)"><span class="si-ico">◱</span>יצירת קשר</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">גלובלי</div>
+        <div class="si" id="si-nav" onclick="nav('nav',this)"><span class="si-ico">▣</span>ניווט + Footer</div>
+        <div class="si" id="si-legal" onclick="nav('legal',this)"><span class="si-ico">◫</span>משפטי</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">מערכת</div>
+        <div class="si" id="si-history" onclick="nav('history',this)"><span class="si-ico">▶</span>היסטוריה</div>
+      </div>
+    </div>
+
+    <div class="main">
+
+<!-- ═══ HERO ═══ -->
+<div class="pg on" id="pg-hero">
+  <div class="pg-head">
+    <div><h1>Hero — עמוד ראשי</h1><p>הכותרת הראשית, תיאור, כפתורים וסטטיסטיקות</p></div>
+    <div class="pg-actions">
+      <button class="btn" onclick="resetHero()">איפוס</button>
+      <button class="btn prim" onclick="save('hero')">שמור קטע</button>
+    </div>
+  </div>
+  <div class="preview-wrap">
+    <div class="editor">
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>כותרת ראשית</div><span class="tag tok" id="hero-tag">שמור</span></div>
+        <div class="frow"><label><span class="field-path">hero.badge</span>טקסט Badge</label><input id="h-badge" aria-label="Badge text" value="המחשבון החכם לרכב שלך" oninput="live();mark(this)"></div>
+        <div class="frow"><label><span class="field-path">hero.line1</span>שורה 1</label><input id="h-l1" aria-label="Hero line 1" value="מימון רכב?" oninput="live();mark(this)"></div>
+        <div class="frow"><label><span class="field-path">hero.line2</span>שורה 2 (מודגשת)</label><input id="h-l2" aria-label="Hero line 2" value="תקבל את העסקה הטובה" oninput="live();mark(this)"></div>
+        <div class="frow"><label><span class="field-path">hero.line3</span>שורה 3</label><input id="h-l3" aria-label="Hero line 3" value="ביותר — לא הראשונה" oninput="live();mark(this)"></div>
+        <div class="frow"><label><span class="field-path">hero.description</span>תיאור</label><textarea id="h-desc" aria-label="Hero description" oninput="live();mark(this);cc(this,'h-dcc',160)">במקום לסמוך על מה שמציעים לך במגרש, אנחנו מביאים לך את כל ההצעות ממוינות — בשקיפות מלאה ובחינם.</textarea><div class="char-count cc-ok" id="h-dcc">104 / 160</div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>כפתורים</div></div>
+        <div class="g2">
+          <div class="frow"><label><span class="field-path">hero.cta_primary</span>כפתור ראשי</label><input id="h-cta1" aria-label="Primary CTA button text" value="מתחיל את החישוב ←" oninput="live();mark(this)"></div>
+          <div class="frow"><label><span class="field-path">hero.cta_secondary</span>כפתור משני</label><input id="h-cta2" aria-label="Secondary CTA button text" value="▶ איך זה עובד" oninput="mark(this)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>סטטיסטיקות</div></div>
+        <div class="g3">
+          <div><div class="frow"><label>מספר 1<span class="field-path">hero.stat1.num</span></label><input id="h-s1n" aria-label="Stat 1 number" value="14+" oninput="live();mark(this)" style="text-align:center"></div><div class="frow"><label>תווית 1<span class="field-path">hero.stat1.label</span></label><input id="h-s1l" aria-label="Stat 1 label" value="גופים מממנים" oninput="live();mark(this)"></div></div>
+          <div><div class="frow"><label>מספר 2<span class="field-path">hero.stat2.num</span></label><input id="h-s2n" aria-label="Stat 2 number" value="₪2,800" oninput="live();mark(this)" style="text-align:center"></div><div class="frow"><label>תווית 2<span class="field-path">hero.stat2.label</span></label><input id="h-s2l" aria-label="Stat 2 label" value="חיסכון ממוצע" oninput="live();mark(this)"></div></div>
+          <div><div class="frow"><label>מספר 3<span class="field-path">hero.stat3.num</span></label><input id="h-s3n" aria-label="Stat 3 number" value="3 דק׳" oninput="live();mark(this)" style="text-align:center"></div><div class="frow"><label>תווית 3<span class="field-path">hero.stat3.label</span></label><input id="h-s3l" aria-label="Stat 3 label" value="לקבלת תוצאות" oninput="live();mark(this)"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="live-preview">
+      <div class="lp-header"><i class="ti ti-eye" style="font-size:12px"></i>תצוגה חיה</div>
+      <div class="site-preview">
+        <div class="sp-nav"><div class="sp-logo">כרכ<span>ר</span>ה</div><button class="sp-cta" id="pv-navcta">חשב עכשיו</button></div>
+        <div class="sp-hero">
+          <div class="sp-badge">• <span id="pv-badge">המחשבון החכם לרכב שלך</span></div>
+          <div class="sp-h1" id="pv-h1">מימון רכב?<br><em>תקבל את העסקה הטובה</em><br>ביותר — לא הראשונה</div>
+          <div class="sp-desc" id="pv-desc">במקום לסמוך על מה שמציעים לך במגרש, אנחנו מביאים לך את כל ההצעות ממוינות — בשקיפות מלאה ובחינם.</div>
+          <button class="sp-btn" id="pv-cta">מתחיל את החישוב ←</button>
+          <div class="sp-stats">
+            <div><span class="sp-sn" id="pv-s1n">14+</span><span class="sp-sl" id="pv-s1l">גופים מממנים</span></div>
+            <div><span class="sp-sn" id="pv-s2n">₪2,800</span><span class="sp-sl" id="pv-s2l">חיסכון ממוצע</span></div>
+            <div><span class="sp-sn" id="pv-s3n">3 דק׳</span><span class="sp-sl" id="pv-s3l">לקבלת תוצאות</span></div>
+          </div>
+        </div>
+        <div class="sp-steps">
+          <div class="sp-step-h" id="pv-steps-h">שלושה צעדים פשוטים</div>
+          <div id="pv-steps-list"></div>
+        </div>
+        <div class="sp-dark">
+          <div class="sp-dark-h" id="pv-lenders-h">14 גופים. מקום אחד.</div>
+          <div class="sp-lchips" id="pv-lchips"></div>
+        </div>
+        <div class="sp-cta-sec">
+          <div class="sp-cta-h" id="pv-cta-h">מוכן לקנות רכב בתנאים טובים יותר?</div>
+          <div class="sp-cta-s" id="pv-cta-s">בחינם · ללא התחייבות · 3 דקות בלבד</div>
+          <button class="sp-cta-b" id="pv-cta-b">מתחיל עכשיו ←</button>
+        </div>
+        <div class="sp-footer">
+          <div class="sp-foot-logo">כרכ<span>ר</span>ה</div>
+          <div class="sp-foot-note" id="pv-disclaimer">כרכרה מספקת המלצות בלבד.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEPS ═══ -->
+<div class="pg" id="pg-steps">
+  <div class="pg-head"><div><h1>שלבים — "איך זה עובד"</h1><p>שלושת השלבים בדף הבית</p></div><div class="pg-actions"><button class="btn prim" onclick="save('steps')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>כותרת הקטע</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">steps.tag</span>תג</label><input id="st-tag" aria-label="Steps section tag" value="✦ איך זה עובד" oninput="mark(this);liveSteps()"></div>
+      <div class="frow"><label><span class="field-path">steps.heading</span>כותרת</label><input id="st-h" aria-label="Steps section heading" value="שלושה צעדים פשוטים" oninput="mark(this);liveSteps()"></div>
+      <div class="frow" style="grid-column:span 2"><label><span class="field-path">steps.subheading</span>תיאור</label><input id="st-sub" aria-label="Steps section subheading" value="תוך 3 דקות אתה מקבל תמונה מלאה על כל אפשרויות המימון." oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div id="stepsCards"></div>
+</div>
+
+<!-- ═══ LENDERS ═══ -->
+<div class="pg" id="pg-lenders">
+  <div class="pg-head"><div><h1>גופים מממנים</h1><p>שמות, סוגים, ריביות</p></div><div class="pg-actions"><button class="btn prim" onclick="save('lenders')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>כותרת הקטע</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">lenders.heading</span>כותרת</label><input id="l-h" aria-label="Lenders section heading" value="14 גופים. מקום אחד." oninput="mark(this);liveLenders()"></div>
+      <div class="frow"><label><span class="field-path">lenders.subheading</span>תיאור</label><input id="l-sub" aria-label="Lenders section subheading" value="לא צריך לפנות לכל אחד בנפרד." oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div id="lendersCms"></div>
+</div>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<div class="pg" id="pg-testi">
+  <div class="pg-head"><div><h1>ביקורות לקוחות</h1><p>עדויות וציטוטים</p></div><div class="pg-actions"><button class="btn prim" onclick="save('testi')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>כותרת הקטע</div></div>
+    <div class="g2">
+      <div class="frow"><label>כותרת</label><input name="cms_חסכו_אלפים__בלי_מאמץ_1" value="חסכו אלפים. בלי מאמץ." oninput="mark(this)"></div>
+      <div class="frow"><label>תג</label><input name="cms_לקוחות_מספרים_2" value="✦ לקוחות מספרים" oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div id="testiCms"></div>
+</div>
+
+<!-- ═══ CTA ═══ -->
+<div class="pg" id="pg-cta">
+  <div class="pg-head"><div><h1>קטע CTA</h1><p>הקריאה לפעולה הראשית</p></div><div class="pg-actions"><button class="btn prim" onclick="save('cta')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>תוכן</div></div>
+    <div class="frow"><label><span class="field-path">cta.heading</span>כותרת</label><input id="cta-h" aria-label="CTA heading" value="מוכן לקנות רכב בתנאים טובים יותר?" oninput="mark(this);liveCta()"><div class="char-count" id="cta-hcc"></div></div>
+    <div class="frow"><label><span class="field-path">cta.subheading</span>תת-כותרת</label><input id="cta-s" aria-label="CTA subheading" value="בחינם · ללא התחייבות · 3 דקות בלבד" oninput="mark(this);liveCta()"></div>
+    <div class="frow"><label><span class="field-path">cta.button</span>כפתור</label><input id="cta-b" aria-label="CTA button text" value="מתחיל עכשיו ←" oninput="mark(this);liveCta()"></div>
+  </div>
+</div>
+
+<!-- ═══ CALCULATOR ═══ -->
+<div class="pg" id="pg-calc">
+  <div class="pg-head"><div><h1>מחשבון</h1><p>תוויות שדות, כפתורים, הודעות</p></div><div class="pg-actions"><button class="btn prim" onclick="save('calc')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>כותרת הקטע</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">calc.tag</span>תג</label><input name="cms_מחשבון_מימון_3" value="✦ מחשבון מימון" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.heading</span>כותרת</label><input name="cms_כמה_תשלם_בפועל_4" value="כמה תשלם בפועל?" oninput="mark(this)"></div>
+      <div class="frow" style="grid-column:span 2"><label><span class="field-path">calc.description</span>תיאור</label><input name="cms_field_5" value="הזן את הנתונים ותגלה מיד את ההחזר החודשי שלך — ואצל מי." oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>תוויות שדות</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">calc.field_budget</span>שדה תקציב</label><input name="cms_תקציב_לרכב_6" value="תקציב לרכב (₪)" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.field_down</span>שדה הון עצמי</label><input name="cms_הון_עצמי___מקדמה_7" value="הון עצמי / מקדמה (₪)" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.field_salary</span>שדה משכורת</label><input name="cms_משכורת_נטו_חודשית_8" value="משכורת נטו חודשית (₪)" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.field_obligations</span>שדה התחייבויות</label><input name="cms_התחייבויות_קיימות_9" value="התחייבויות קיימות (₪)" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.field_period</span>שדה תקופה</label><input name="cms_תקופת_מימון_10" value="תקופת מימון" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.field_tradein</span>שדה טרייד-אין</label><input name="cms_ערך_טרייד_אין_11" value="ערך טרייד-אין (₪)" oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>כפתורים ותוצאות</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">calc.submit_button</span>כפתור חישוב</label><input name="cms_הצג_לי_את_כל_ההצעות_12" value="הצג לי את כל ההצעות ←" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.result_label</span>תווית תוצאה</label><input name="cms_החזר_חודשי_מומלץ_13" value="החזר חודשי מומלץ" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.contact_heading</span>כותרת קשר</label><input name="cms_מעוניין_בהצעה_ישירה_14" value="מעוניין בהצעה ישירה?" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">calc.contact_button</span>כפתור שלח</label><input name="cms_שלח_לי_הצעה_15" value="שלח לי הצעה" oninput="mark(this)"></div>
+    </div>
+    <div class="frow"><label><span class="field-path">calc.contact_description</span>תיאור קשר</label><textarea style="min-height:48px" oninput="mark(this)">השאר מספר טלפון ונציג מהגוף המממן המומלץ יחזור אליך בהקדם</textarea></div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div class="pg" id="pg-results">
+  <div class="pg-head"><div><h1>עמוד תוצאות</h1><p>כותרות, תוויות, הודעות תוצאות</p></div><div class="pg-actions"><button class="btn prim" onclick="save('results')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>תוויות תוצאה</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">results.heading</span>כותרת (עם ×)</label><input name="cms_נמצאו_x_הצעות_מתאימות_16" value="נמצאו X הצעות מתאימות" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">results.sort_label</span>תווית מיון</label><input name="cms_ממוינות_לפי_כדאיות_17" value="ממוינות לפי כדאיות" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">results.best_tag</span>תג מומלץ</label><input name="cms_ההמלצה_הטובה_ביותר_18" value="ההמלצה הטובה ביותר" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">results.monthly_label</span>תווית החזר</label><input name="cms_החזר_חודשי_19" value="החזר חודשי" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">results.total_label</span>תווית סה"כ</label><input name="cms_סה_quot_כ_לתשלום_20" value="סה&quot;כ לתשלום" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">results.interest_label</span>תווית ריבית</label><input name="cms_עלות_ריבית_21" value="עלות ריבית" oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--red)"></span>הודעות שגיאה / ריק</div></div>
+    <div class="frow"><label><span class="field-path">results.no_results</span>אין תוצאות</label><textarea style="min-height:44px" oninput="mark(this)">לא נמצאו גופים מממנים מתאימים לפרופיל הנוכחי. מומלץ להגדיל הון עצמי או לפרוס לתקופה ארוכה יותר.</textarea></div>
+    <div class="frow"><label><span class="field-path">results.over_budget_warning</span>אזהרת תקציב</label><input name="cms_field_22" value="ההחזר החודשי עולה על המקסימום שהגדרת" oninput="mark(this)"></div>
+  </div>
+</div>
+
+<!-- ═══ CONTACT ═══ -->
+<div class="pg" id="pg-contact">
+  <div class="pg-head"><div><h1>עמוד יצירת קשר</h1><p>כותרות, שדות, הודעות</p></div><div class="pg-actions"><button class="btn prim" onclick="save('contact')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--blue)"></span>תוכן</div></div>
+    <div class="g2">
+      <div class="frow"><label>כותרת</label><input name="cms_נשמח_לעזור_23" value="נשמח לעזור" oninput="mark(this)"></div>
+      <div class="frow"><label>תיאור</label><input name="cms_שאלה__רוצה_שנחזור_אליך_24" value="שאלה? רוצה שנחזור אליך?" oninput="mark(this)"></div>
+      <div class="frow"><label>שדה שם</label><input name="cms_שם_מלא_25" value="שם מלא" oninput="mark(this)"></div>
+      <div class="frow"><label>שדה טלפון</label><input name="cms_טלפון_26" value="טלפון" oninput="mark(this)"></div>
+      <div class="frow"><label>שדה הודעה</label><input name="cms_הודעה_27" value="הודעה" oninput="mark(this)"></div>
+      <div class="frow"><label>כפתור שליחה</label><input name="cms_שלח_הודעה_28" value="שלח הודעה ←" oninput="mark(this)"></div>
+      <div class="frow"><label>WhatsApp CTA</label><input name="cms_פתח_ב_whatsapp_29" value="פתח ב-WhatsApp" oninput="mark(this)"></div>
+      <div class="frow"><label>הודעת הצלחה</label><input name="cms_תודה__נחזור_אליך_בהקדם_30" value="תודה! נחזור אליך בהקדם." oninput="mark(this)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NAV + FOOTER ═══ -->
+<div class="pg" id="pg-nav">
+  <div class="pg-head"><div><h1>ניווט + Footer</h1><p>שם המיזם, כפתורים, Footer</p></div><div class="pg-actions"><button class="btn prim" onclick="save('nav')">שמור</button></div></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>Navbar</div></div>
+    <div class="g2">
+      <div class="frow"><label><span class="field-path">nav.brand_name</span>שם מיזם</label><input name="cms_כרכרה_31" value="כרכרה" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">nav.cta_button</span>כפתור ראשי</label><input name="cms_חשב_עכשיו_בחינם_32" value="חשב עכשיו בחינם" oninput="mark(this)"></div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct"><span class="cdot" style="background:var(--text3)"></span>Footer</div></div>
+    <div class="frow"><label><span class="field-path">footer.disclaimer</span>Disclaimer</label><textarea style="min-height:80px" id="f-disc" aria-label="Footer disclaimer text" oninput="mark(this);document.getElementById('pv-disclaimer').textContent=this.value.slice(0,80)+'...'">כרכרה מספקת המלצות בלבד על בסיס נתונים מפורסמים של הגופים המממנים. אין מדובר בייעוץ פיננסי. הריביות בפועל נקבעות על ידי הגוף המממן ועשויות להשתנות בהתאם לפרופיל האשראי שלך. מומלץ ליצור קשר ישיר עם הגוף המממן לפני קבלת החלטה.</textarea></div>
+    <div class="g3">
+      <div class="frow"><label><span class="field-path">footer.link1</span>קישור 1</label><input name="cms_תנאי_שימוש_33" value="תנאי שימוש" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">footer.link2</span>קישור 2</label><input name="cms_מדיניות_פרטיות_34" value="מדיניות פרטיות" oninput="mark(this)"></div>
+      <div class="frow"><label><span class="field-path">footer.link3</span>קישור 3</label><input name="cms_צור_קשר_35" value="צור קשר" oninput="mark(this)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEGAL ═══ -->
+<div class="pg" id="pg-legal">
+  <div class="pg-head"><div><h1>טקסטים משפטיים</h1><p>Disclaimer, כתב ויתור, הסכמות</p></div><div class="pg-actions"><button class="btn prim" onclick="save('legal')">שמור</button></div></div>
+  <div class="card">
+    <div style="background:rgba(255,77,109,0.06);border:1px solid rgba(255,77,109,0.15);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:12px;color:#FF8095;line-height:1.6">
+      <strong>שים לב:</strong> שינויים בטקסטים המשפטיים מחייבים אישור עו"ד לפני פרסום.
+    </div>
+    <div class="frow"><label><span class="field-path">legal.main_disclaimer</span>Disclaimer ראשי</label><textarea style="min-height:80px" oninput="mark(this)">המערכת מספקת המלצות בלבד על בסיס נתונים מפורסמים של הגופים המממנים. אין מדובר בייעוץ פיננסי ו/או תיווך אשראי כהגדרתו בחוק. הריביות המוצגות הן אינדיקטיביות בלבד.</textarea></div>
+    <div class="frow"><label><span class="field-path">legal.contact_note</span>הערה לטופס קשר</label><input name="cms_field_36" value="מומלץ ליצור קשר ישיר מול הגוף המממן לקבלת הצעה רשמית" oninput="mark(this)"></div>
+    <div class="frow"><label><span class="field-path">legal.gdpr_consent</span>טקסט הסכמת GDPR</label><textarea style="min-height:56px" oninput="mark(this)">אני מסכים לשמירת הנתונים שלי ולשיתופם עם גופים מממנים לצורך קבלת הצעת מימון, בהתאם למדיניות הפרטיות.</textarea></div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY ═══ -->
+<div class="pg" id="pg-history">
+  <div class="pg-head"><div><h1>היסטוריית שינויים</h1><p>כל עדכוני התוכן</p></div><div class="pg-actions"><button class="btn" onclick="exportHistory()">ייצוא CSV</button></div></div>
+  <div class="card" id="histCard"></div>
+</div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS_DATA=[
+  {t:'מזין את הנתונים שלך',p:'משכורת, תקציב, הלוואות קיימות, כמה תרצה לשלם בחודש ולכמה שנים. הכל נשמר אצלך בלבד.'},
+  {t:'המערכת מנתחת בשבילך',p:'המחשבון בודק אוטומטית מול 14+ גופים ומחשב את ההחזר החודשי האמיתי שלך בכל אחד.'},
+  {t:'מקבל המלצה ברורה',p:'תראה מי הכי כדאי עבורך, בכמה תחסוך, ואם תרצה — תוכל להשאיר טלפון ונציג יחזור אליך.'},
+];
+const LENDERS_DATA=[
+  {n:'בנק לאומי',t:'בנק מסחרי',r:'4.9',c:'#00D4AA'},
+  {n:'בנק הפועלים',t:'בנק מסחרי',r:'5.2',c:'#4D9EFF'},
+  {n:'מזרחי-טפחות',t:'בנק מסחרי',r:'5.5',c:'#A78BFA'},
+  {n:'ליסינג לאומי',t:'ליסינג',r:'4.5',c:'#F5A623'},
+  {n:'מימון ישיר',t:'חברת מימון',r:'6.9',c:'#FF4D6D'},
+  {n:'כלל מימון',t:'ביטוח ומימון',r:'5.8',c:'#00A882'},
+];
+const TESTI_DATA=[
+  {txt:'הגעתי למגרש עם הצעה של 8.5% ריבית. אחרי כרכרה מצאתי 5.2% ← חסכתי כמעט 4,000 ₪.',name:'דוד כהן',city:'תל אביב',rating:'★★★★★'},
+  {txt:'לא ידעתי שיש ליסינג יותר זול ממימון רגיל. האפליקציה הסבירה לי הכל בשפה פשוטה.',name:'שירה לוי',city:'חיפה',rating:'★★★★★'},
+  {txt:'גם עם מימון קיים הצלחתי להבין את העסקה בדיוק. ממליץ לכולם לפני שהולכים למגרש.',name:'מוחמד עואד',city:'נצרת',rating:'★★★★★'},
+];
+let HISTORY=[
+  {t:'18/05 16:42',u:'אדמין ראשי',s:'Hero',a:'עדכן כותרת ראשית'},
+  {t:'18/05 15:10',u:'ים כהן',s:'CTA',a:'שינה טקסט כפתור'},
+  {t:'17/05 11:30',u:'אדמין ראשי',s:'Disclaimer',a:'עדכן כתב וויתור'},
+  {t:'16/05 09:15',u:'ים כהן',s:'שלבים',a:'עדכן תיאור שלב 2'},
+];
+let changes=0;
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+
+function mark(el){
+  el.classList.add('changed');
+  changes++;
+  const p=document.getElementById('changesPill');
+  p.textContent=changes+' שינויים לא פורסמו';
+  p.style.display='flex';
+}
+
+function save(sec){
+  document.querySelectorAll('.changed').forEach(e=>e.classList.remove('changed'));
+  changes=0;
+  document.getElementById('changesPill').style.display='none';
+  const htag=document.getElementById('hero-tag');
+  if(htag){htag.textContent='שמור';htag.className='tag tok';}
+  HISTORY.unshift({t:'עכשיו',u:'אדמין ראשי',s:sec,a:'שמר עדכון'});
+  if(document.getElementById('pg-history').classList.contains('on'))renderHistory();
+  toast('קטע "'+sec+'" נשמר ✓');
+}
+
+function publishAll(){
+  document.querySelectorAll('.changed').forEach(e=>e.classList.remove('changed'));
+  changes=0;
+  document.getElementById('changesPill').style.display='none';
+  const htag=document.getElementById('hero-tag');
+  if(htag){htag.textContent='שמור';htag.className='tag tok';}
+  HISTORY.unshift({t:'עכשיו',u:'אדמין ראשי',s:'כל הקטעים',a:'פרסם לפרודקשן ↑'});
+  if(document.getElementById('pg-history').classList.contains('on'))renderHistory();
+  toast('פרסום הושלם — האתר חי ✓');
+}
+
+function previewSite(){toast('פותח תצוגה מקדימה בחלון חדש... ✓');}
+function exportHistory(){toast('ייצוא CSV הושלם ✓');}
+
+function resetHero(){
+  document.getElementById('h-l1').value='מימון רכב?';
+  document.getElementById('h-l2').value='תקבל את העסקה הטובה';
+  document.getElementById('h-l3').value='ביותר — לא הראשונה';
+  live();
+  toast('Hero אופס לברירת מחדל ✓');
+}
+
+function live(){
+  const get=id=>document.getElementById(id)?document.getElementById(id).value:'';
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerHTML=v;};
+  const txt=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const l1=get('h-l1'),l2=get('h-l2'),l3=get('h-l3');
+  set('pv-h1',l1+'<br><em>'+l2+'</em><br>'+l3);
+  txt('pv-desc',get('h-desc'));
+  txt('pv-badge',get('h-badge'));
+  const c=document.getElementById('pv-cta');if(c)c.textContent=get('h-cta1');
+  txt('pv-s1n',get('h-s1n'));txt('pv-s1l',get('h-s1l'));
+  txt('pv-s2n',get('h-s2n'));txt('pv-s2l',get('h-s2l'));
+  txt('pv-s3n',get('h-s3n'));txt('pv-s3l',get('h-s3l'));
+}
+
+function liveSteps(){
+  const h=document.getElementById('pv-steps-h');
+  if(h&&document.getElementById('st-h'))h.textContent=document.getElementById('st-h').value;
+}
+
+function liveLenders(){
+  const h=document.getElementById('pv-lenders-h');
+  if(h&&document.getElementById('l-h'))h.textContent=document.getElementById('l-h').value;
+}
+
+function liveCta(){
+  const get=id=>document.getElementById(id)?document.getElementById(id).value:'';
+  const txt=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  txt('pv-cta-h',get('cta-h'));
+  txt('pv-cta-s',get('cta-s'));
+  const b=document.getElementById('pv-cta-b');if(b)b.textContent=get('cta-b');
+}
+
+function cc(el,ccId,max){
+  const n=el.value.length;
+  const e=document.getElementById(ccId);
+  if(!e)return;
+  e.textContent=n+' / '+max;
+  e.className='char-count '+(n<max*0.4?'cc-warn':n<=max?'cc-ok':'cc-over');
+}
+
+function nav(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.si').forEach(s=>s.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(el)el.classList.add('on');
+  if(id==='steps')renderSteps();
+  if(id==='lenders')renderLenders();
+  if(id==='testi')renderTesti();
+  if(id==='history')renderHistory();
+}
+
+function renderSteps(){
+  document.getElementById('stepsCards').innerHTML=STEPS_DATA.map((s,i)=>`
+    <div class="step-card-cms">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div class="step-num">${i+1}</div>
+        <div style="font-size:13px;font-weight:500;color:var(--text)">שלב ${i+1}</div>
+      </div>
+      <div class="g2">
+        <div class="frow"><label><span class="field-path">steps[${i}].title</span>כותרת</label><input value="${s.t}" oninput="STEPS_DATA[${i}].t=this.value;updateStepsPreview();mark(this)" aria-label="כותרת שלב ${i+1}"></div>
+        <div style="display:none"></div>
+        <div class="frow" style="grid-column:span 2"><label><span class="field-path">steps[${i}].description</span>תיאור</label><textarea style="min-height:52px" oninput="STEPS_DATA[${i}].p=this.value;updateStepsPreview();mark(this)" aria-label="תיאור שלב ${i+1}">${s.p}</textarea></div>
+      </div>
+    </div>`).join('');
+  updateStepsPreview();
+}
+
+function updateStepsPreview(){
+  const el=document.getElementById('pv-steps-list');
+  if(!el)return;
+  el.innerHTML=STEPS_DATA.slice(0,2).map((s,i)=>`
+    <div class="sp-step-item">
+      <div class="sp-step-n">${i+1}</div>
+      <div><div class="sp-step-t">${s.t}</div><div class="sp-step-d">${s.p.slice(0,60)}...</div></div>
+    </div>`).join('');
+}
+
+function renderLenders(){
+  document.getElementById('lendersCms').innerHTML=LENDERS_DATA.map((l,i)=>`
+    <div class="lender-cms">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div class="lico" style="background:${l.c}">${l.n[0]}${l.n[1]}</div>
+        <div style="font-size:13px;font-weight:500;color:var(--text)">${l.n}</div>
+      </div>
+      <div class="g3">
+        <div class="frow"><label><span class="field-path">lenders[${i}].name</span>שם תצוגה</label><input value="${l.n}" oninput="LENDERS_DATA[${i}].n=this.value;updateLendersPreview();mark(this)" aria-label="שם גוף ${i+1}"></div>
+        <div class="frow"><label><span class="field-path">lenders[${i}].type</span>סוג</label><input value="${l.t}" oninput="LENDERS_DATA[${i}].t=this.value;mark(this)" aria-label="סוג גוף ${i+1}"></div>
+        <div class="frow"><label><span class="field-path">lenders[${i}].rate</span>ריבית %</label><input value="${l.r}%" style="width:80px" oninput="LENDERS_DATA[${i}].r=this.value.replace('%','');updateLendersPreview();mark(this)" aria-label="ריבית גוף ${i+1}"></div>
+      </div>
+    </div>`).join('');
+  updateLendersPreview();
+}
+
+function updateLendersPreview(){
+  const el=document.getElementById('pv-lchips');
+  if(!el)return;
+  el.innerHTML=LENDERS_DATA.slice(0,4).map(l=>`
+    <div class="sp-lchip"><div class="sp-lchip-n">${l.n}</div><div class="sp-lchip-r">מ-${l.r}%</div></div>`).join('');
+}
+
+function renderTesti(){
+  document.getElementById('testiCms').innerHTML=TESTI_DATA.map((t,i)=>`
+    <div class="testi-card-cms">
+      <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:12px">ביקורת ${i+1}</div>
+      <div class="g2">
+        <div class="frow"><label>שם <span class="field-path">testi[${i}].name</span></label><input name="cms_t_name_37" value="${t.name}" oninput="mark(this)"></div>
+        <div class="frow"><label>עיר <span class="field-path">testi[${i}].city</span></label><input name="cms_t_city_38" value="${t.city}" oninput="mark(this)"></div>
+        <div class="frow"><label>דירוג <span class="field-path">testi[${i}].rating</span></label><input name="cms_t_rating_39" value="${t.rating}" oninput="mark(this)"></div>
+        <div style="display:none"></div>
+        <div class="frow" style="grid-column:span 2"><label>ציטוט <span class="field-path">testi[${i}].text</span></label><textarea style="min-height:52px" oninput="mark(this)">${t.txt}</textarea></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderHistory(){
+  document.getElementById('histCard').innerHTML=HISTORY.map(h=>`
+    <div class="history-row">
+      <span class="h-time">${h.t}</span>
+      <span class="h-user">${h.u}</span>
+      <span class="h-section">${h.s}</span>
+      <span class="h-action">${h.a}</span>
+      <button class="h-restore" onclick="toast('גרסה שוחזרה ✓')">שחזר</button>
+    </div>`).join('');
+}
+
+updateStepsPreview();
+updateLendersPreview();
+</script>
+</main>
+
+<script>
+// Auto-label CMS inputs for accessibility
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('input:not([aria-label]):not([placeholder]):not([name])').forEach(function(inp, i) {
+    var label = inp.closest('.frow') ? inp.closest('.frow').querySelector('label') : null;
+    inp.setAttribute('aria-label', label ? label.textContent.trim().replace(/\s+/g,' ').slice(0,50) : ('שדה ' + (i+1)));
+  });
+  document.querySelectorAll('textarea:not([aria-label])').forEach(function(ta, i) {
+    var label = ta.closest('.frow') ? ta.closest('.frow').querySelector('label') : null;
+    ta.setAttribute('aria-label', label ? label.textContent.trim().replace(/\s+/g,' ').slice(0,50) : ('תיבת טקסט ' + (i+1)));
+  });
+});
+// labelInputs marker
+</script>
+
+</body>
+</html>

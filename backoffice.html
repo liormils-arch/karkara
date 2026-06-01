@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כרכרה — בק אופיס</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0D10;--bg2:#111318;--bg3:#181C24;--bg4:#1F2430;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --teal:#00D4AA;--teal2:#00A882;--teal-dim:rgba(0,212,170,0.1);
+  --amber:#F5A623;--red:#FF4D6D;--blue:#4D9EFF;--purple:#A78BFA;
+  --green:#52C97A;
+  --text:#E2E0D8;--text2:#888680;--text3:#4A4845;
+  --r:8px;--r2:14px;--sans:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--text)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+*:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:3px}
+
+/* ── LOGIN ── */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 30% 40%,rgba(0,212,170,0.06) 0%,transparent 60%),var(--bg)
+}
+.login-box{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:20px;
+  padding:40px 36px;width:360px;text-align:center
+}
+.login-logo{font-size:28px;font-weight:900;color:var(--teal);margin-bottom:4px}
+.login-logo span{color:var(--amber)}
+.login-sub{font-size:12px;color:var(--text3);margin-bottom:28px}
+.login-field{margin-bottom:14px;text-align:right}
+.login-field label{display:block;font-size:10px;font-weight:500;color:var(--text3);
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.login-field input{
+  width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r);font-size:13px;font-family:var(--sans);color:var(--text);transition:border-color 0.2s
+}
+.login-field input:focus{outline:none;border-color:var(--teal)}
+.login-btn{
+  width:100%;padding:13px;background:var(--teal);color:#000;border:none;
+  border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;
+  font-family:var(--sans);margin-top:6px;transition:background 0.15s
+}
+.login-btn:hover{background:var(--teal2)}
+.login-err{color:var(--red);font-size:12px;margin-top:10px;display:none}
+.login-users{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.login-users p{font-size:10px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px}
+.quick-user{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:var(--r);cursor:pointer;
+  font-size:12px;color:var(--text2);margin-bottom:5px;transition:all 0.15s;text-align:right
+}
+.quick-user:hover{border-color:var(--teal);color:var(--teal)}
+.qu-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:700;color:#000;flex-shrink:0}
+.qu-role{margin-right:auto;font-size:9px;padding:1px 6px;border-radius:10px;font-weight:500}
+
+/* ── MAIN APP ── */
+#mainApp{display:none;flex-direction:column;height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0
+}
+.tb-logo{font-size:16px;font-weight:900;color:var(--teal);letter-spacing:-0.3px;cursor:pointer}
+.tb-logo span{color:var(--amber)}
+.tb-sep{width:1px;height:22px;background:var(--border2)}
+.tb-mod{
+  display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--r);
+  font-size:12px;color:var(--text2);cursor:pointer;border:1px solid transparent;
+  background:transparent;font-family:var(--sans);transition:all 0.15s
+}
+.tb-mod:hover{background:var(--bg3);color:var(--text)}
+.tb-mod.on{background:var(--teal-dim);color:var(--teal);border-color:rgba(0,212,170,0.2);font-weight:500}
+.tb-mdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tb-right{display:flex;align-items:center;gap:10px;margin-right:auto}
+.tb-notif{
+  position:relative;background:rgba(255,77,109,0.15);color:var(--red);
+  font-size:11px;padding:4px 12px;border-radius:20px;cursor:pointer;font-weight:500
+}
+.notif-dot{
+  position:absolute;top:-3px;left:-3px;width:10px;height:10px;
+  background:var(--red);border-radius:50%;border:2px solid var(--bg2);
+  display:none
+}
+.tb-role-pill{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:500}
+.role-super{background:rgba(245,166,35,0.12);color:var(--amber)}
+
+
+.tb-av{
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;color:#000;cursor:pointer;
+  position:relative
+}
+.tb-save{
+  padding:7px 16px;border-radius:var(--r);font-size:12px;background:var(--teal);
+  color:#000;border:none;cursor:pointer;font-family:var(--sans);font-weight:700
+}
+.tb-save:hover{background:var(--teal2)}
+.tb-logout{
+  padding:7px 14px;border-radius:var(--r);font-size:12px;background:transparent;
+  color:var(--text3);border:1px solid var(--border2);cursor:pointer;font-family:var(--sans)
+}
+.tb-logout:hover{color:var(--red);border-color:var(--red)}
+
+/* ── NOTICE ── */
+.notice{
+  background:rgba(0,212,170,0.06);border-bottom:1px solid rgba(0,212,170,0.1);
+  padding:6px 20px;display:flex;align-items:center;gap:8px;font-size:11px;
+  color:var(--teal);flex-shrink:0
+}
+
+/* ── LAYOUT ── */
+.workspace{display:flex;flex:1;overflow:hidden}
+.sidebar{
+  width:196px;background:var(--bg2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto
+}
+.sb-sec{padding:8px 0}
+.sb-lbl{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;
+  letter-spacing:1.5px;padding:8px 16px 4px}
+.si{
+  display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:12px;
+  color:var(--text2);cursor:pointer;border-right:2px solid transparent;transition:all 0.15s
+}
+.si:hover:not(.locked){background:var(--bg3);color:var(--text)}
+.si.on{color:var(--teal);background:var(--teal-dim);border-right-color:var(--teal);font-weight:500}
+
+.si-ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.si-badge{margin-right:auto;font-size:8px;padding:1px 5px;border-radius:8px}
+.sb-badge-red{background:var(--red);color:#fff}
+.sb-badge-teal{background:var(--teal);color:#000}
+.sb-score{margin:10px 14px;background:var(--bg3);border-radius:var(--r2);
+  padding:12px;border:1px solid var(--border)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:auto;background:var(--bg);padding:22px 24px}
+.pg{display:none}.pg.on{display:block}
+.pg-head{
+  display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px
+}
+.pg-head h1{font-size:19px;font-weight:500;color:var(--text);margin-bottom:3px}
+.pg-head p{font-size:12px;color:var(--text2)}
+.pg-acts{display:flex;gap:8px;flex-shrink:0}
+
+/* ── CARDS & GRID ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:7px}
+.cdot{width:6px;height:6px;border-radius:50%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+
+/* ── METRICS ── */
+.met{background:var(--bg3);border-radius:var(--r2);padding:14px;border:1px solid var(--border)}
+.mv{font-size:24px;font-weight:500;font-family:var(--mono);line-height:1;margin-bottom:3px}
+.ml{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+.mt{font-size:10px;margin-top:3px}
+.up{color:var(--teal)}.dn{color:var(--red)}
+
+/* ── FORM ── */
+.frow{margin-bottom:12px}
+.frow label{display:block;font-size:10px;font-weight:500;color:var(--text3);
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+.frow input,.frow textarea,.frow select{
+  width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r);font-size:13px;font-family:var(--sans);color:var(--text);
+  transition:border-color 0.2s;resize:vertical;direction:rtl
+}
+.frow input:focus,.frow textarea:focus,.frow select:focus{outline:none;border-color:var(--teal)}
+.frow textarea{min-height:56px}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:7px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;
+  font-family:var(--sans);border:1px solid var(--border2);background:transparent;
+  color:var(--text2);transition:all 0.15s
+}
+.btn:hover{background:var(--bg3);color:var(--text)}
+.btn.prim{background:var(--teal);color:#000;border-color:var(--teal);font-weight:600}
+.btn.prim:hover{background:var(--teal2)}
+.btn.danger{background:rgba(255,77,109,0.1);color:var(--red);border-color:rgba(255,77,109,0.2)}
+.btn.danger:hover{background:rgba(255,77,109,0.2)}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.tok{background:rgba(0,212,170,0.1);color:var(--teal)}
+.twarn{background:rgba(245,166,35,0.1);color:var(--amber)}
+.terr{background:rgba(255,77,109,0.1);color:var(--red)}
+.tblue{background:rgba(77,158,255,0.1);color:var(--blue)}
+.tpurp{background:rgba(167,139,250,0.1);color:var(--purple)}
+.tgreen{background:rgba(82,201,122,0.1);color:var(--green)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{
+  text-align:right;padding:8px 10px;color:var(--text3);font-size:10px;
+  font-weight:500;text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);background:var(--bg3);white-space:nowrap
+}
+.tbl td{
+  padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.03);
+  color:var(--text2);vertical-align:middle
+}
+.tbl tr:last-child td{border:none}
+.tbl tr:hover td{background:rgba(255,255,255,0.02)}
+
+/* ── BAR ── */
+.bar-row{margin-bottom:9px}
+.bar-top{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:3px}
+.bar-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* ── TOGGLE ── */
+.tog{
+  width:38px;height:20px;background:var(--border2);border-radius:10px;
+  cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0
+}
+.tog.on{background:var(--teal)}
+.tog::after{
+  content:'';position:absolute;width:16px;height:16px;border-radius:50%;
+  background:#fff;top:2px;right:2px;transition:right 0.2s
+}
+.tog.on::after{right:20px}
+
+/* ── MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;
+  align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:18px;
+  padding:28px;width:460px;max-width:90vw;max-height:90vh;overflow-y:auto
+}
+.modal h2{font-size:16px;font-weight:500;color:var(--text);margin-bottom:4px}
+.modal .sub{font-size:12px;color:var(--text2);margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:20px;flex-direction:row-reverse}
+
+/* ── IMPORT ── */
+.import-zone{
+  border:2px dashed var(--border2);border-radius:var(--r2);padding:32px;
+  text-align:center;cursor:pointer;transition:all 0.2s
+}
+.import-zone:hover,.import-zone.over{border-color:var(--teal);background:var(--teal-dim)}
+.import-zone p{font-size:13px;color:var(--text2);margin-top:8px}
+.import-zone small{font-size:11px;color:var(--text3)}
+.file-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.file-item{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)
+}
+.file-item-name{font-size:12px;color:var(--text);flex:1}
+.file-item-size{font-size:10px;color:var(--text3);font-family:var(--mono)}
+
+/* ── LOG ── */
+.log-row{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--border);font-size:12px
+}
+.log-row:last-child{border:none}
+.ldot{width:7px;height:7px;border-radius:50%;margin-top:2px;flex-shrink:0}
+.ltime{color:var(--text3);min-width:88px;font-family:var(--mono);font-size:10px}
+.ltext{color:var(--text2);line-height:1.5;flex:1}
+.luser{font-weight:500;color:var(--text)}
+
+/* ── LENDER CARD ── */
+.lend-card{
+  display:flex;align-items:center;gap:12px;padding:13px 15px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r2);margin-bottom:8px;transition:border-color 0.15s
+}
+.lend-card:hover{border-color:var(--border2)}
+.lico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-weight:600;font-size:13px;color:#000;flex-shrink:0}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--teal);border-radius:var(--r);
+  padding:10px 20px;font-size:12px;color:var(--teal);display:none;z-index:999;
+  font-family:var(--mono);white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,0.4)
+}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* ── USER DROPDOWN ── */
+.user-drop{
+  position:absolute;top:56px;left:20px;width:240px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:var(--r2);padding:10px;z-index:99;
+  display:none;box-shadow:0 8px 32px rgba(0,0,0,0.4)
+}
+.ud-user{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);
+  cursor:pointer;border:1px solid transparent;transition:all 0.15s;margin-bottom:4px
+}
+.ud-user:hover{background:var(--bg3)}
+.ud-user.active-u{border-color:var(--teal);background:var(--teal-dim)}
+.ud-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:700;color:#000;flex-shrink:0}
+.ud-name{font-size:12px;font-weight:500;color:var(--text)}
+.ud-role{font-size:10px;color:var(--text3)}
+
+/* ── LOCKED OVERLAY ── */
+.locked-overlay{
+  background:rgba(11,13,16,0.7);border:1px dashed var(--border2);
+  border-radius:var(--r2);padding:48px;text-align:center;color:var(--text3)
+}
+.locked-overlay i{font-size:32px;display:block;margin-bottom:12px}
+
+
+
+@media(max-width:768px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .tb-mod{display:none}
+}
+
+/* ── CMS STYLES ── */
+.cms-section{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:0;margin-bottom:14px;overflow:hidden}
+.cms-section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;cursor:pointer;background:var(--bg2);border-bottom:1px solid var(--border);
+  user-select:none;transition:background 0.15s
+}
+.cms-section-head:hover{background:var(--bg3)}
+.cms-section-head h3{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px}
+.cms-section-body{padding:16px;display:none}
+.cms-section-body.open{display:block}
+.cms-chev{font-size:13px;color:var(--text3);transition:transform 0.2s}
+.cms-section.open .cms-chev{transform:rotate(180deg)}
+.cms-section.open .cms-section-body{display:block}
+.cms-field{margin-bottom:10px}
+.cms-field label{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:500;color:var(--text3);margin-bottom:4px;
+  text-transform:uppercase;letter-spacing:.8px
+}
+.cms-path{font-family:var(--mono);font-size:9px;color:var(--text3);background:var(--bg);padding:2px 6px;border-radius:4px}
+.cms-field input,.cms-field textarea{
+  width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border2);
+  border-radius:var(--r);font-size:12px;font-family:var(--sans);color:var(--text);
+  transition:all 0.15s;resize:vertical
+}
+.cms-field input:focus,.cms-field textarea:focus{outline:none;border-color:var(--teal)}
+.cms-field input.unsaved,.cms-field textarea.unsaved{border-color:var(--amber);background:rgba(245,166,35,0.04)}
+.cms-field textarea{min-height:52px;line-height:1.6}
+.cms-preview-box{
+  background:#FDF8F2;border-radius:var(--r);padding:14px;direction:rtl;
+  border:1px solid rgba(42,157,143,0.12);margin-top:12px
+}
+.cms-prev-label{font-size:9px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.cms-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cms-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cms-char{font-size:10px;text-align:left;margin-top:2px;font-family:var(--mono)}
+.cms-char.ok{color:var(--teal)}.cms-char.warn{color:var(--amber)}.cms-char.over{color:var(--red)}
+.cms-tab-row{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:0}
+.cms-tab{
+  padding:8px 14px;font-size:12px;cursor:pointer;color:var(--text2);
+  border-bottom:2px solid transparent;margin-bottom:-1px;background:none;
+  border-top:none;border-left:none;border-right:none;font-family:var(--sans);
+  transition:all 0.15s
+}
+.cms-tab.on{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.cms-tab-pane{display:none}.cms-tab-pane.on{display:block}
+.cms-unsaved-bar{
+  background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);
+  border-radius:var(--r);padding:8px 14px;margin-bottom:12px;
+  display:none;align-items:center;gap:8px;font-size:12px;color:var(--amber)
+}
+.cms-unsaved-bar.show{display:flex}
+
+</style>
+</head>
+<body>
+<h1 class="sr-only">כרכרה — בק אופיס, מערכת ניהול</h1>
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">כרכ<span>ר</span>ה</div>
+    <div class="login-sub">ממשק ניהול · כניסה מאובטחת</div>
+
+    <div id="loginStep1">
+      <div class="login-field">
+        <label for="loginEmail">מייל</label>
+        <input id="loginEmail" type="email" placeholder="admin@karkara.co.il" value="admin@karkara.co.il" aria-label="כתובת מייל">
+      </div>
+      <div class="login-field">
+        <label for="loginPass">סיסמה</label>
+        <input id="loginPass" type="password" placeholder="••••••••" value="Admin123!" aria-label="סיסמה" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" onclick="doLogin()">כניסה ←</button>
+      <div class="login-err" id="loginErr">מייל או סיסמה שגויים</div>
+    </div>
+
+    
+</div>
+
+<!-- ════════════════ MAIN APP ════════════════ -->
+<div id="mainApp">
+
+  <div class="topbar">
+    <a href="index.html" style="text-decoration:none"><div class="tb-logo">כרכ<span>ר</span>ה</div></a>
+    <div class="tb-sep"></div>
+    <button class="tb-mod on" id="tm0" onclick="switchMod(0,this)"><span class="tb-mdot" style="background:var(--teal)"></span>דשבורד</button>
+    <button class="tb-mod" id="tm1" onclick="switchMod(1,this)"><span class="tb-mdot" style="background:var(--blue)"></span>לידים</button>
+    <button class="tb-mod" id="tm2" onclick="switchMod(2,this)"><span class="tb-mdot" style="background:var(--amber)"></span>גופים</button>
+    <button class="tb-mod" id="tm3" onclick="switchMod(3,this)"><span class="tb-mdot" style="background:var(--purple)"></span>SEO</button>
+    <button class="tb-mod" id="tm4" onclick="switchMod(4,this)"><span class="tb-mdot" style="background:var(--red)"></span>אבטחה</button>
+    <button class="tb-mod" id="tm5" onclick="switchMod(5,this)"><span class="tb-mdot" style="background:var(--purple)"></span>מלל האתר</button>
+    <div class="tb-right">
+      <div class="tb-notif" id="tbNotif">
+        <div class="notif-dot" id="notifDot"></div>
+        <span id="notifTxt">0 לידים חדשים</span>
+      </div>
+      <div class="tb-role-pill role-super" id="tbRolePill">סופר אדמין</div>
+      <div class="tb-av" id="tbAv" style="background:var(--amber)" onclick="toggleDrop()">אד</div>
+      <button class="tb-save" onclick="saveAll()">שמור הכל</button>
+      <button class="tb-logout" onclick="doLogout()">יציאה</button>
+    </div>
+  </div>
+
+  <div class="user-drop" id="userDrop"></div>
+
+  <div class="notice">
+    <span>🛡</span>
+    מחובר כ<strong id="noticeUser" style="margin:0 4px">אדמין ראשי — סופר אדמין</strong>
+    · נתונים נשמרים ב-LocalStorage לטסט
+    <span style="margin-right:auto;font-size:10px;opacity:0.5" id="lastSaved"></span>
+  </div>
+
+  <div class="workspace">
+    <div class="sidebar">
+      <div class="sb-sec">
+        <div class="sb-lbl">ניתוח</div>
+        <div class="si on" id="si-dash" onclick="nav('dash',this)"><span class="si-ico">◎</span>דשבורד</div>
+        <div class="si" id="si-leads" onclick="nav('leads',this)"><span class="si-ico">◈</span>לידים<span class="si-badge sb-badge-red" id="siBadgeLeads">0</span></div>
+        <div class="si" id="si-lenders" onclick="nav('lenders',this)"><span class="si-ico">◆</span>גופים מממנים</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">שיווק</div>
+        <div class="si" id="si-seo" onclick="nav('seo',this)"><span class="si-ico">◇</span>SEO<span class="si-badge sb-badge-teal" id="siBadgeSeo">85</span></div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">אבטחה</div>
+        <div class="si" id="si-security" onclick="nav('security',this)"><span class="si-ico">◉</span>אבטחה</div>
+        <div class="si" id="si-gdpr" onclick="nav('gdpr',this)"><span class="si-ico">▣</span>GDPR</div>
+        <div class="si" id="si-users" onclick="nav('users',this)"><span class="si-ico">◫</span>משתמשים</div>
+        <div class="si" id="si-log" onclick="nav('log',this)"><span class="si-ico">▶</span>לוג פעילות</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">ייבוא / ייצוא</div>
+        <div class="si" id="si-import" onclick="nav('import',this)"><span class="si-ico">↑</span>ייבוא נתונים</div>
+        <div class="si" id="si-export" onclick="nav('export',this)"><span class="si-ico">↓</span>ייצוא נתונים</div>
+      </div>
+      <div class="sb-sec">
+        <div class="sb-lbl">תוכן האתר</div>
+        <div class="si" id="si-cms" onclick="nav('cms',this)"><span class="si-ico">✏</span>עורך מלל (CMS)<span class="si-badge sb-badge-teal">חדש</span></div>
+      </div>
+      <div class="sb-score">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:6px">
+          <span>מדדים</span><span id="sbDate" style="font-family:var(--mono)"></span>
+        </div>
+        <div class="bar-row"><div class="bar-top"><span>לידים</span><span id="sb-leads-n" style="font-family:var(--mono)">0</span></div><div class="bar-track"><div class="bar-fill" id="sb-leads-bar" style="width:0%;background:var(--teal)"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span>סגירות</span><span id="sb-close-n" style="font-family:var(--mono)">0</span></div><div class="bar-track"><div class="bar-fill" id="sb-close-bar" style="width:0%;background:var(--blue)"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span>עמלות</span><span id="sb-rev-n" style="font-family:var(--mono)">₪0</span></div><div class="bar-track"><div class="bar-fill" id="sb-rev-bar" style="width:0%;background:var(--amber)"></div></div></div>
+      </div>
+    </div>
+
+    <div class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="pg on" id="pg-dash">
+  <div class="pg-head">
+    <div><h1>דשבורד</h1><p id="dashSub">מבט-על על כל המערכת</p></div>
+    <div class="pg-acts">
+      <button class="btn" onclick="nav('import',document.getElementById('si-import'))">ייבא נתונים</button>
+      <button class="btn prim" onclick="nav('leads',document.getElementById('si-leads'))">+ ליד חדש</button>
+    </div>
+  </div>
+  <div class="g4" id="dashMetrics">
+    <div class="met"><div class="mv" id="dm-leads" style="color:var(--teal)">0</div><div class="ml">לידים</div><div class="mt" id="dm-leads-t">—</div></div>
+    <div class="met"><div class="mv" id="dm-close" style="color:var(--blue)">0</div><div class="ml">סגירות</div><div class="mt" id="dm-close-t">—</div></div>
+    <div class="met"><div class="mv" id="dm-rev" style="color:var(--amber)">₪0</div><div class="ml">עמלות</div><div class="mt" id="dm-rev-t" class="up">—</div></div>
+    <div class="met"><div class="mv" id="dm-lenders" style="color:var(--purple)">0</div><div class="ml">גופים פעילים</div><div class="mt">—</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>לידים אחרונים</div><button class="btn" onclick="nav('leads',document.getElementById('si-leads'))">הכל</button></div>
+      <table class="tbl"><thead><tr><th>שם</th><th>תקציב</th><th>גוף</th><th>סטטוס</th></tr></thead>
+      <tbody id="dashLeadsTable"></tbody></table>
+      <div id="dashNoLeads" style="padding:24px;text-align:center;color:var(--text3);font-size:12px">אין לידים עדיין — ייבא או הוסף ידנית</div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>גופים — ביצועים</div></div>
+        <div id="dashLendersChart"><div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">אין נתונים — הוסף גופים מממנים</div></div>
+      </div>
+      <div class="card" style="background:rgba(255,77,109,0.04);border-color:rgba(255,77,109,0.12)">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--red)"></span>התראות</div></div>
+        <div id="dashAlerts" style="font-size:12px;color:var(--text3)">הכל תקין ✓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADS ══ -->
+<div class="pg" id="pg-leads">
+  <div class="pg-head">
+    <div><h1>ניהול לידים</h1><p id="leadsSub">0 לידים</p></div>
+    <div class="pg-acts">
+      <input type="text" id="leadSearch" placeholder="חיפוש..." aria-label="חיפוש לידים"
+        style="padding:7px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);font-size:12px;color:var(--text);width:160px" oninput="renderLeads()">
+      <button class="btn" id="lf-all" onclick="setLF('all',this)">הכל</button>
+      <button class="btn" id="lf-new" onclick="setLF('new',this)">חדש</button>
+      <button class="btn" id="lf-contact" onclick="setLF('contacted',this)">בטיפול</button>
+      <button class="btn" id="lf-closed" onclick="setLF('closed',this)">נסגר</button>
+      <button class="btn prim" onclick="openLeadModal()">+ ליד חדש</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>שם</th><th>טלפון</th><th>תקציב</th><th>גוף מומלץ</th><th>החזר</th><th>סטטוס</th><th>תאריך</th><th>פעולות</th></tr></thead>
+      <tbody id="leadsTable"></tbody>
+    </table>
+    <div id="leadsEmpty" style="padding:40px;text-align:center;color:var(--text3)">
+      <div style="font-size:24px;margin-bottom:8px">📋</div>
+      <div style="font-size:14px;margin-bottom:4px">אין לידים עדיין</div>
+      <div style="font-size:12px">הוסף ליד ידנית או ייבא קובץ CSV</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LENDERS ══ -->
+<div class="pg" id="pg-lenders">
+  <div class="pg-head">
+    <div><h1>גופים מממנים</h1><p>עדכון ריביות ופעילות</p></div>
+    <div class="pg-acts"><button class="btn prim" onclick="openLenderModal()">+ הוסף גוף</button></div>
+  </div>
+  <div id="lendersList"></div>
+  <div id="lendersEmpty" style="padding:40px;text-align:center;color:var(--text3)">
+    <div style="font-size:24px;margin-bottom:8px">🏦</div>
+    <div style="font-size:14px;margin-bottom:4px">אין גופים מממנים</div>
+    <div style="font-size:12px">הוסף גופים כדי שהמחשבון יציג הצעות</div>
+    <button class="btn prim" style="margin-top:14px" onclick="loadDefaultLenders()">טען גופים ברירת מחדל</button>
+  </div>
+</div>
+
+<!-- ══ SEO ══ -->
+<div class="pg" id="pg-seo">
+  <div class="pg-head">
+    <div><h1>SEO</h1><p>מטא תגיות, SERP חי, מילות מפתח</p></div>
+    <div class="pg-acts"><button class="btn prim" onclick="saveSeo()">שמור SEO</button></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>מטא — עמוד ראשי</div></div>
+      <div class="frow"><label for="seoTitle">Title Tag</label><input id="seoTitle" aria-label="Title tag" value="מימון רכב חכם | כרכרה — השווה 14 גופים" oninput="updSerp();countSeo(this,60,'seoTitleCount')"><div style="font-size:10px;text-align:left;margin-top:3px" id="seoTitleCount"></div></div>
+      <div class="frow"><label for="seoDesc">Meta Description</label><textarea id="seoDesc" aria-label="Meta description" oninput="updSerp();countSeo(this,160,'seoDescCount')">מחשבון מימון רכב חינמי — ריביות, השוואת הצעות מ-14 גופים מממנים. חוסך אלפי שקלים.</textarea><div style="font-size:10px;text-align:left;margin-top:3px" id="seoDescCount"></div></div>
+      <div class="frow"><label for="seoCanonical">Canonical URL</label><input id="seoCanonical" aria-label="Canonical URL" value="https://karkara.co.il/" type="url" style="direction:ltr;text-align:left"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>SERP חי</div></div>
+      <div style="background:#fff;border-radius:8px;padding:14px 16px;font-family:Arial,sans-serif;direction:ltr">
+        <div style="font-size:12px;color:#4D5156;margin-bottom:3px">🟢 karkara.co.il</div>
+        <div style="font-size:18px;color:#1a0dab;margin-bottom:4px" id="serpTitle">מימון רכב חכם | כרכרה — השווה 14 גופים</div>
+        <div style="font-size:13px;color:#4D5156;line-height:1.55" id="serpDesc">מחשבון מימון רכב <strong>חינמי</strong> — ריביות, השוואת הצעות מ-14 גופים. <strong>חוסך</strong> אלפי שקלים.</div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="ch" style="margin-bottom:8px"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>הצעות AI</div></div>
+        <div style="background:rgba(0,212,170,0.04);border:1px solid rgba(0,212,170,0.12);border-radius:var(--r);padding:9px 12px;cursor:pointer;margin-bottom:6px" onclick="applyAI(0)">
+          <div style="font-size:12px;color:var(--text2)">כרכרה — מימון רכב: השווה ריביות מ-14 בנקים וחברות</div>
+          <div style="font-size:10px;color:var(--teal);margin-top:3px;font-family:var(--mono)">ציון: 94 · 53 תווים · לחץ להחלה</div>
+        </div>
+        <div style="background:rgba(0,212,170,0.04);border:1px solid rgba(0,212,170,0.12);border-radius:var(--r);padding:9px 12px;cursor:pointer" onclick="applyAI(1)">
+          <div style="font-size:12px;color:var(--text2)">מחשבון מימון רכב חינמי | ריביות נמוכות | כרכרה</div>
+          <div style="font-size:10px;color:var(--teal);margin-top:3px;font-family:var(--mono)">ציון: 88 · 50 תווים · לחץ להחלה</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECURITY ══ -->
+<div class="pg" id="pg-security">
+  <div class="pg-head"><div><h1>אבטחת מידע</h1><p>2FA, Session, Masking, IP</p></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--red)"></span>הגדרות אבטחה</div></div>
+      <div style="display:flex;flex-direction:column;gap:14px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="color:var(--text)">2FA חובה</div><div style="font-size:10px;color:var(--text3)">SMS / Authenticator</div></div><div class="tog on" onclick="this.classList.toggle('on');showToast('הגדרה עודכנה ✓')"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="color:var(--text)">Session timeout</div><div style="font-size:10px;color:var(--text3)">15 דקות</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="color:var(--text)">Masking טלפון לנציגים</div><div style="font-size:10px;color:var(--text3)">050-***-4567</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="color:var(--text)">גיבוי אוטומטי</div><div style="font-size:10px;color:var(--text3)">כל 6 שעות</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="color:var(--text)">GPTBot חסום</div><div style="font-size:10px;color:var(--text3)">robots.txt</div></div><div class="tog on"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--blue)"></span>סטטוס</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">2FA</span><span class="tag tok">✓ מופעל</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">הצפנה</span><span class="tag tok">✓ AES-256</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">Masking טלפון</span><span class="tag tok">✓ פעיל</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">GDPR הסכמות</span><span id="gdprStatus" class="tag tok">✓ OK</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">אירועי אבטחה</span><span class="tag tok">✓ 0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GDPR ══ -->
+<div class="pg" id="pg-gdpr">
+  <div class="pg-head"><div><h1>GDPR והסכמות</h1><p>ניהול פרטיות</p></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--blue)"></span>סוגי הסכמה</div></div>
+      <div style="font-size:13px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text)">שמירת נתונים פיננסיים</div><div style="font-size:10px;color:var(--text3)">משכורת, הלוואות, תקציב</div></div><div style="display:flex;align-items:center;gap:8px"><span class="tag tblue">חובה</span><div class="tog on"></div></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="color:var(--text)">שיתוף עם גופים מממנים</div><div style="font-size:10px;color:var(--text3)">העברת פרטי ליד</div></div><div style="display:flex;align-items:center;gap:8px"><span class="tag tblue">חובה</span><div class="tog on"></div></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><div><div style="color:var(--text)">שיווק ועדכונים</div><div style="font-size:10px;color:var(--text3)">ניוזלטר</div></div><div style="display:flex;align-items:center;gap:8px"><span class="tag twarn">רשות</span><div class="tog" onclick="this.classList.toggle('on')"></div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>סטטיסטיקות</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">סה"כ לקוחות</span><span id="gdprTotal" style="font-family:var(--mono);color:var(--teal)">0</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">אישרו חובה</span><span id="gdprConsent" style="font-family:var(--mono);color:var(--teal)">0</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">בקשות מחיקה</span><span class="tag tok">0 פתוחות</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ USERS ══ -->
+<div class="pg" id="pg-users">
+  <div class="pg-head"><div><h1>משתמשים</h1><p>ניהול גישה ותפקידים</p></div><div class="pg-acts"><button class="btn prim" onclick="openUserModal()">+ הוסף משתמש</button></div></div>
+  <div class="card" id="usersCard"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>פעולה</th><th>אדמין ראשי</th></tr></thead>
+      <tbody>
+        <tr><td>צפייה בלידים</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+        <tr><td>טלפון מלא</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+        <tr><td>צפייה בעמלות</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+        <tr><td>עדכון ריביות</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+        <tr><td>ניהול משתמשים</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+        <tr><td>GDPR + אבטחה</td><td style="color:var(--teal);text-align:center">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ LOG ══ -->
+<div class="pg" id="pg-log">
+  <div class="pg-head"><div><h1>לוג פעילות</h1><p>כל הפעולות נרשמות</p></div><div class="pg-acts"><button class="btn" onclick="exportLog()">ייצוא CSV</button><button class="btn danger" onclick="clearLog()">נקה לוג</button></div></div>
+  <div class="card" id="logCard"><div style="text-align:center;padding:24px;color:var(--text3);font-size:12px">אין פעילות עדיין</div></div>
+</div>
+
+<!-- ══ IMPORT ══ -->
+<div class="pg" id="pg-import">
+  <div class="pg-head"><div><h1>ייבוא נתונים</h1><p>העלה CSV או JSON לטסט</p></div></div>
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>ייבוא לידים (CSV)</div></div>
+        <div class="import-zone" id="importZone" onclick="document.getElementById('csvFile').click()"
+          ondragover="event.preventDefault();this.classList.add('over')"
+          ondragleave="this.classList.remove('over')"
+          ondrop="handleDrop(event,'leads')">
+          <div style="font-size:36px">📂</div>
+          <p>לחץ או גרור קובץ CSV</p>
+          <small>עמודות: name, phone, budget, lender, monthly, status</small>
+        </div>
+        <input type="file" id="csvFile" accept=".csv,.json" style="display:none" aria-label="בחר קובץ" onchange="handleFile(this)">
+        <div id="importPreview"></div>
+        <button class="btn prim" style="width:100%;margin-top:10px" onclick="confirmImport()">אשר ייבוא</button>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>נתוני דמו</div></div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6">טען נתוני דמו מוכנים לטסט מהיר</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn prim" onclick="loadDemoLeads()">טען 10 לידים לדמו</button>
+          <button class="btn" onclick="loadDefaultLenders()">טען 6 גופים</button>
+          <button class="btn" onclick="loadAllDemo()">טען הכל</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>פורמט CSV — דוגמה</div></div>
+      <pre style="background:var(--bg3);border-radius:var(--r);padding:12px;font-size:11px;color:var(--teal);font-family:var(--mono);overflow-x:auto;line-height:1.6">name,phone,budget,lender,monthly,status
+דוד כהן,050-123-4567,120000,בנק לאומי,2180,new
+שירה לוי,052-987-6543,85000,מזרחי,2640,contacted
+מוחמד עואד,054-555-1234,150000,ליסינג לאומי,2720,closed</pre>
+      <button class="btn" style="margin-top:10px;width:100%" onclick="downloadTemplate()">הורד תבנית CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXPORT ══ -->
+<div class="pg" id="pg-export">
+  <div class="pg-head"><div><h1>ייצוא נתונים</h1><p>הורד נתונים לקובץ</p></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>ייצוא לידים</div></div>
+      <div class="frow">
+        <label for="exportFormat">פורמט</label>
+        <select id="exportFormat" aria-label="פורמט ייצוא">
+          <option value="csv">CSV</option>
+          <option value="json">JSON</option>
+        </select>
+      </div>
+      <div class="frow">
+        <label>סינון לפי סטטוס</label>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0"><input type="checkbox" name="expStatus" value="all" checked aria-label="הכל"> הכל</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0"><input type="checkbox" name="expStatus" value="new" aria-label="חדש"> חדש</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0"><input type="checkbox" name="expStatus" value="contacted" aria-label="בטיפול"> בטיפול</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);text-transform:none;letter-spacing:0"><input type="checkbox" name="expStatus" value="closed" aria-label="נסגר"> נסגר</label>
+        </div>
+      </div>
+      <button class="btn prim" style="width:100%" onclick="exportLeads()">הורד לידים</button>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>ייצוא גופים מממנים</div></div>
+      <button class="btn prim" style="width:100%;margin-bottom:10px" onclick="exportLenders()">הורד גופים (JSON)</button>
+      <div class="ch" style="margin-bottom:8px"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>ייצוא הכל</div></div>
+      <button class="btn" style="width:100%" onclick="exportAll()">הורד כל הנתונים (JSON)</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ CMS — SITE TEXT EDITOR ══ -->
+<div class="pg" id="pg-cms">
+  <div class="pg-head">
+    <div><h1>עורך מלל — כל האתר</h1><p>שנה כל טקסט, כותרת, כפתור ותיאור</p></div>
+    <div class="pg-acts">
+      <button class="btn" onclick="cmsReset()">איפוס הכל</button>
+      <button class="btn prim" onclick="cmsSaveAll()">פרסם שינויים ↑</button>
+    </div>
+  </div>
+
+  <div class="cms-unsaved-bar" id="cmsUnsavedBar">
+    <span>⚠</span>
+    <span id="cmsUnsavedCount">0 שינויים לא פורסמו</span>
+    <button class="btn prim" style="margin-right:auto;font-size:11px;padding:4px 12px" onclick="cmsSaveAll()">פרסם עכשיו</button>
+  </div>
+
+  <div class="cms-tab-row">
+    <button class="cms-tab on" onclick="cmsTab('hero',this)">Hero</button>
+    <button class="cms-tab" onclick="cmsTab('steps',this)">שלבים</button>
+    <button class="cms-tab" onclick="cmsTab('lenders-sec',this)">גופים</button>
+    <button class="cms-tab" onclick="cmsTab('calc-sec',this)">מחשבון</button>
+    <button class="cms-tab" onclick="cmsTab('results-sec',this)">תוצאות</button>
+    <button class="cms-tab" onclick="cmsTab('cta-sec',this)">CTA</button>
+    <button class="cms-tab" onclick="cmsTab('nav-sec',this)">ניווט / Footer</button>
+    <button class="cms-tab" onclick="cmsTab('legal-sec',this)">משפטי</button>
+  </div>
+
+  <!-- HERO -->
+  <div class="cms-tab-pane on" id="ctp-hero">
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="flex:1">
+        <div class="card">
+          <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>כותרת ראשית</div><span class="tag tok" id="heroSaveTag">שמור</span></div>
+          <div class="cms-field">
+            <label><span class="cms-path">hero.badge</span>Badge טקסט</label>
+            <input id="cms-hero-badge" value="המחשבון החכם לרכב שלך" oninput="cmsChange(this,'hero')">
+          </div>
+          <div class="cms-g3">
+            <div class="cms-field">
+              <label><span class="cms-path">hero.line1</span>שורה 1</label>
+              <input id="cms-hero-l1" value="מימון רכב?" oninput="cmsChange(this,'hero');cmsLiveHero()">
+            </div>
+            <div class="cms-field">
+              <label><span class="cms-path">hero.line2</span>שורה 2 (מודגשת)</label>
+              <input id="cms-hero-l2" value="תקבל את העסקה הטובה" oninput="cmsChange(this,'hero');cmsLiveHero()">
+            </div>
+            <div class="cms-field">
+              <label><span class="cms-path">hero.line3</span>שורה 3</label>
+              <input id="cms-hero-l3" value="ביותר — לא הראשונה" oninput="cmsChange(this,'hero');cmsLiveHero()">
+            </div>
+          </div>
+          <div class="cms-field">
+            <label><span class="cms-path">hero.description</span>תיאור</label>
+            <textarea id="cms-hero-desc" oninput="cmsChange(this,'hero');cmsCC(this,160,'cc-hero-desc');cmsLiveHero()">במקום לסמוך על מה שמציעים לך במגרש, אנחנו מביאים לך את כל ההצעות ממוינות — בשקיפות מלאה ובחינם.</textarea>
+            <div class="cms-char" id="cc-hero-desc"></div>
+          </div>
+          <div class="cms-g2">
+            <div class="cms-field">
+              <label><span class="cms-path">hero.cta_primary</span>כפתור ראשי</label>
+              <input id="cms-hero-cta1" value="מתחיל את החישוב ←" oninput="cmsChange(this,'hero');cmsLiveHero()">
+            </div>
+            <div class="cms-field">
+              <label><span class="cms-path">hero.cta_secondary</span>כפתור משני</label>
+              <input id="cms-hero-cta2" value="▶ איך זה עובד" oninput="cmsChange(this,'hero')">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>סטטיסטיקות</div></div>
+          <div class="cms-g3">
+            <div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat1.num</span>מספר 1</label><input id="cms-s1n" value="14+" oninput="cmsChange(this,'hero');cmsLiveHero()" style="text-align:center"></div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat1.label</span>תווית 1</label><input id="cms-s1l" value="גופים מממנים" oninput="cmsChange(this,'hero');cmsLiveHero()"></div>
+            </div>
+            <div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat2.num</span>מספר 2</label><input id="cms-s2n" value="₪2,800" oninput="cmsChange(this,'hero');cmsLiveHero()" style="text-align:center"></div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat2.label</span>תווית 2</label><input id="cms-s2l" value="חיסכון ממוצע" oninput="cmsChange(this,'hero');cmsLiveHero()"></div>
+            </div>
+            <div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat3.num</span>מספר 3</label><input id="cms-s3n" value="3 דק׳" oninput="cmsChange(this,'hero');cmsLiveHero()" style="text-align:center"></div>
+              <div class="cms-field"><label><span class="cms-path">hero.stat3.label</span>תווית 3</label><input id="cms-s3l" value="לקבלת תוצאות" oninput="cmsChange(this,'hero');cmsLiveHero()"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- LIVE PREVIEW -->
+      <div style="width:260px;flex-shrink:0;position:sticky;top:0">
+        <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:5px">👁 תצוגה חיה</div>
+        <div class="cms-preview-box">
+          <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(42,157,143,0.1);color:#2A9D8F;padding:3px 9px;border-radius:20px;font-size:9px;font-weight:600;margin-bottom:8px">• <span id="pv-badge2">המחשבון החכם לרכב שלך</span></div>
+          <div style="font-size:15px;font-weight:900;color:#1A2E44;line-height:1.2;margin-bottom:7px" id="pv-h1-2">מימון רכב?<br><em style="color:#2A9D8F;font-style:normal">תקבל את העסקה הטובה</em><br>ביותר — לא הראשונה</div>
+          <div style="font-size:10px;color:#4A6480;line-height:1.6;margin-bottom:10px" id="pv-desc2">במקום לסמוך על מה שמציעים לך במגרש...</div>
+          <button style="background:#2A9D8F;color:#fff;padding:7px 16px;border-radius:20px;font-size:10px;font-weight:700;border:none" id="pv-cta-2">מתחיל את החישוב ←</button>
+          <div style="display:flex;gap:14px;padding-top:10px;border-top:1px solid rgba(42,157,143,0.1);margin-top:10px">
+            <div><span style="font-size:13px;font-weight:900;color:#1A2E44;display:block" id="pv-s1n-2">14+</span><span style="font-size:9px;color:#7A95A8" id="pv-s1l-2">גופים מממנים</span></div>
+            <div><span style="font-size:13px;font-weight:900;color:#1A2E44;display:block" id="pv-s2n-2">₪2,800</span><span style="font-size:9px;color:#7A95A8" id="pv-s2l-2">חיסכון ממוצע</span></div>
+            <div><span style="font-size:13px;font-weight:900;color:#1A2E44;display:block" id="pv-s3n-2">3 דק׳</span><span style="font-size:9px;color:#7A95A8" id="pv-s3l-2">לקבלת תוצאות</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="cms-tab-pane" id="ctp-steps">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>כותרת הקטע</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">steps.tag</span>תג</label><input id="cms-steps-tag" value="✦ איך זה עובד" oninput="cmsChange(this,'steps')"></div>
+        <div class="cms-field"><label><span class="cms-path">steps.heading</span>כותרת</label><input id="cms-steps-h" value="שלושה צעדים פשוטים" oninput="cmsChange(this,'steps')"></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">steps.subheading</span>תיאור</label><input id="cms-steps-sub" value="תוך 3 דקות אתה מקבל תמונה מלאה על כל אפשרויות המימון." oninput="cmsChange(this,'steps')"></div>
+      </div>
+    </div>
+    <div id="cms-steps-cards"></div>
+  </div>
+
+  <!-- LENDERS SECTION -->
+  <div class="cms-tab-pane" id="ctp-lenders-sec">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--amber)"></span>קטע גופים מממנים</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">lenders_sec.tag</span>תג</label><input id="cms-l-tag" value="✦ הגופים המממנים" oninput="cmsChange(this,'lenders-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">lenders_sec.heading</span>כותרת</label><input id="cms-l-h" value="14 גופים. מקום אחד." oninput="cmsChange(this,'lenders-sec')"></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">lenders_sec.subheading</span>תיאור</label><input id="cms-l-sub" value="לא צריך לפנות לכל אחד בנפרד. אנחנו כבר השווינו." oninput="cmsChange(this,'lenders-sec')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALC -->
+  <div class="cms-tab-pane" id="ctp-calc-sec">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cms-path" style="font-size:11px">calc</span>מחשבון — כותרת וקטע</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">calc.tag</span>תג</label><input id="cms-calc-tag" value="✦ מחשבון מימון" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.heading</span>כותרת</label><input id="cms-calc-h" value="כמה תשלם בפועל?" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">calc.description</span>תיאור</label><input id="cms-calc-desc" value="הזן את הנתונים ותגלה מיד את ההחזר החודשי שלך — ואצל מי." oninput="cmsChange(this,'calc-sec')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--purple)"></span>תוויות שדות</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">calc.field_budget</span>שדה תקציב</label><input id="cms-f-budget" value="תקציב לרכב (₪)" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.field_down</span>שדה הון עצמי</label><input id="cms-f-down" value="הון עצמי / מקדמה (₪)" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.field_salary</span>שדה משכורת</label><input id="cms-f-salary" value="משכורת נטו חודשית (₪)" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.field_obligations</span>שדה התחייבויות</label><input id="cms-f-oblig" value="התחייבויות קיימות (₪/חו')" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.field_period</span>שדה תקופה</label><input id="cms-f-period" value="תקופת מימון" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.field_tradein</span>שדה טרייד-אין</label><input id="cms-f-tradein" value="ערך טרייד-אין? (₪)" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.submit_btn</span>כפתור חישוב</label><input id="cms-calc-btn" value="הצג לי את כל ההצעות ←" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.result_label</span>תווית תוצאה</label><input id="cms-calc-result" value="החזר חודשי מומלץ" oninput="cmsChange(this,'calc-sec')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>קריאה לפעולה (אחרי חישוב)</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">calc.contact_heading</span>כותרת קשר</label><input id="cms-calc-contact-h" value="מעוניין בהצעה ישירה?" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">calc.contact_btn</span>כפתור שליחה</label><input id="cms-calc-contact-btn" value="שלח לי הצעה" oninput="cmsChange(this,'calc-sec')"></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">calc.contact_desc</span>תיאור</label><textarea id="cms-calc-contact-desc" oninput="cmsChange(this,'calc-sec')">השאר מספר טלפון ונציג מהגוף המממן המומלץ יחזור אליך בהקדם</textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="cms-tab-pane" id="ctp-results-sec">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>תוויות עמוד תוצאות</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">results.heading</span>כותרת (X = מספר)</label><input id="cms-res-h" value="נמצאו X הצעות מתאימות" oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">results.sort_label</span>תווית מיון</label><input id="cms-res-sort" value="ממוינות לפי כדאיות — הטוב ביותר ראשון" oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">results.best_tag</span>תג מומלץ</label><input id="cms-res-best" value="ההמלצה הטובה ביותר" oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">results.monthly_label</span>תווית החזר חודשי</label><input id="cms-res-monthly" value="החזר חודשי" oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">results.total_label</span>תווית סה"כ</label><input id='cms-res-total' value='סה"כ לתשלום' oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">results.interest_label</span>תווית ריבית</label><input id="cms-res-interest" value="עלות ריבית" oninput="cmsChange(this,'results-sec')"></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">results.no_results</span>הודעת אין תוצאות</label><textarea id="cms-res-empty" oninput="cmsChange(this,'results-sec')">לא נמצאו גופים מממנים מתאימים לפרופיל הנוכחי. מומלץ להגדיל הון עצמי או לפרוס לתקופה ארוכה יותר.</textarea></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">results.over_budget_warning</span>אזהרת תקציב</label><input id="cms-res-warn" value="ההחזר החודשי עולה על המקסימום שהגדרת" oninput="cmsChange(this,'results-sec')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cms-tab-pane" id="ctp-cta-sec">
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="flex:1">
+        <div class="card">
+          <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>קטע CTA — תחתית הדף</div></div>
+          <div class="cms-field"><label><span class="cms-path">cta.heading</span>כותרת</label><input id="cms-cta-h" value="מוכן לקנות רכב בתנאים טובים יותר?" oninput="cmsChange(this,'cta-sec');cmsLiveCta()"><div class="cms-char" id="cc-cta-h"></div></div>
+          <div class="cms-field"><label><span class="cms-path">cta.subheading</span>תת-כותרת</label><input id="cms-cta-sub" value="בחינם · ללא התחייבות · 3 דקות בלבד" oninput="cmsChange(this,'cta-sec');cmsLiveCta()"></div>
+          <div class="cms-field"><label><span class="cms-path">cta.button</span>כפתור</label><input id="cms-cta-btn" value="מתחיל עכשיו ←" oninput="cmsChange(this,'cta-sec');cmsLiveCta()"></div>
+        </div>
+      </div>
+      <div style="width:220px;flex-shrink:0">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">תצוגה חיה</div>
+        <div style="background:#2A9D8F;border-radius:10px;padding:20px;text-align:center">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px" id="cms-pv-cta-h">מוכן לקנות רכב בתנאים טובים יותר?</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-bottom:12px" id="cms-pv-cta-sub">בחינם · ללא התחייבות · 3 דקות בלבד</div>
+          <button style="background:#fff;color:#2A9D8F;padding:7px 18px;border-radius:20px;font-size:11px;font-weight:700;border:none" id="cms-pv-cta-btn">מתחיל עכשיו ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV / FOOTER -->
+  <div class="cms-tab-pane" id="ctp-nav-sec">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>Navbar</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">nav.brand_name</span>שם מיזם</label><input id="cms-nav-brand" value="כרכרה" oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">nav.cta_button</span>כפתור ניווט</label><input id="cms-nav-cta" value="חשב עכשיו בחינם" oninput="cmsChange(this,'nav-sec')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--text3)"></span>Footer</div></div>
+      <div class="cms-field"><label><span class="cms-path">footer.disclaimer</span>Disclaimer</label><textarea id="cms-footer-disc" style="min-height:80px" oninput="cmsChange(this,'nav-sec')">כרכרה מספקת המלצות בלבד על בסיס נתונים מפורסמים של הגופים המממנים. אין מדובר בייעוץ פיננסי. הריביות בפועל נקבעות על ידי הגוף המממן ועשויות להשתנות בהתאם לפרופיל האשראי שלך. מומלץ ליצור קשר ישיר עם הגוף המממן לפני קבלת החלטה.</textarea></div>
+      <div class="cms-g3">
+        <div class="cms-field"><label><span class="cms-path">footer.link1</span>קישור 1</label><input id="cms-ft-l1" value="תנאי שימוש" oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">footer.link2</span>קישור 2</label><input id="cms-ft-l2" value="מדיניות פרטיות" oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">footer.link3</span>קישור 3</label><input id="cms-ft-l3" value="צור קשר" oninput="cmsChange(this,'nav-sec')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--blue)"></span>הודעות מערכת</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">system.phone_placeholder</span>Placeholder טלפון</label><input id="cms-sys-phone" value="05X-XXXXXXX" oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">system.send_success</span>אישור שליחה</label><input id="cms-sys-sent" value="קיבלנו! נחזור אליך תוך שעה ✓" oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">system.loading</span>הודעת טעינה</label><input id="cms-sys-load" value="מחשב הצעות..." oninput="cmsChange(this,'nav-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">system.no_results_cta</span>CTA אין תוצאות</label><input id="cms-sys-nores" value="נסה עם תקציב גבוה יותר" oninput="cmsChange(this,'nav-sec')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL -->
+  <div class="cms-tab-pane" id="ctp-legal-sec">
+    <div class="card" style="border-color:rgba(255,77,109,0.2)">
+      <div style="background:rgba(255,77,109,0.06);border-radius:var(--r);padding:9px 13px;margin-bottom:14px;font-size:12px;color:#FF8095;line-height:1.6">
+        ⚠ <strong>שים לב:</strong> שינויים בטקסטים המשפטיים מחייבים אישור עורך דין לפני פרסום.
+      </div>
+      <div class="cms-field"><label><span class="cms-path">legal.main_disclaimer</span>Disclaimer ראשי</label><textarea id="cms-legal-disc" style="min-height:80px" oninput="cmsChange(this,'legal-sec')">המערכת מספקת המלצות בלבד על בסיס נתונים מפורסמים של הגופים המממנים. אין מדובר בייעוץ פיננסי ו/או תיווך אשראי כהגדרתו בחוק. הריביות המוצגות הן אינדיקטיביות בלבד ועשויות להשתנות.</textarea></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">legal.contact_note</span>הערת קשר</label><input id="cms-legal-note" value="מומלץ ליצור קשר ישיר מול הגוף המממן לקבלת הצעה רשמית" oninput="cmsChange(this,'legal-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">legal.gdpr_consent</span>טקסט הסכמת GDPR</label><input id="cms-legal-gdpr" value="אני מסכים לשמירת הנתונים ולשיתופם עם גופים מממנים" oninput="cmsChange(this,'legal-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">legal.cookie_notice</span>הודעת עוגיות</label><input id="cms-legal-cookie" value="אתר זה משתמש בעוגיות לשיפור חווית המשתמש" oninput="cmsChange(this,'legal-sec')"></div>
+        <div class="cms-field"><label><span class="cms-path">legal.rights_reserved</span>זכויות יוצרים</label><input id="cms-legal-copy" value="© 2026 כרכרה — כל הזכויות שמורות" oninput="cmsChange(this,'legal-sec')"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- ══ END CMS ══ -->
+
+    </div><!-- /main -->
+  </div><!-- /workspace -->
+</div><!-- /mainApp -->
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- PASSWORD CHANGE MODAL -->
+<div class="modal-bg" id="modalPass">
+  <div class="modal">
+    <h2>שינוי סיסמה</h2>
+    <div class="sub">שנה את סיסמת האדמין</div>
+    <div class="frow"><label for="pm-old">סיסמה נוכחית *</label><input id="pm-old" type="password" aria-label="סיסמה נוכחית" placeholder="••••••••"></div>
+    <div class="frow"><label for="pm-new">סיסמה חדשה *</label><input id="pm-new" type="password" aria-label="סיסמה חדשה" placeholder="לפחות 8 תווים"></div>
+    <div class="frow"><label for="pm-new2">אשר סיסמה חדשה *</label><input id="pm-new2" type="password" aria-label="אישור סיסמה" placeholder="חזור על הסיסמה"></div>
+    <div class="modal-actions">
+      <button class="btn prim" onclick="changePass()">שמור סיסמה</button>
+      <button class="btn" onclick="closeModal('modalPass')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalLead">
+  <div class="modal">
+    <h2 id="leadModalTitle">ליד חדש</h2>
+    <div class="sub">הזן את פרטי הליד</div>
+    <div class="g2">
+      <div class="frow"><label for="lm-name">שם מלא *</label><input id="lm-name" placeholder="ישראל ישראלי" aria-label="שם מלא"></div>
+      <div class="frow"><label for="lm-phone">טלפון *</label><input id="lm-phone" placeholder="050-000-0000" aria-label="טלפון" style="direction:ltr"></div>
+      <div class="frow"><label for="lm-budget">תקציב (₪) *</label><input id="lm-budget" type="number" placeholder="120000" aria-label="תקציב"></div>
+      <div class="frow"><label for="lm-down">הון עצמי (₪)</label><input id="lm-down" type="number" placeholder="30000" aria-label="הון עצמי"></div>
+      <div class="frow"><label for="lm-salary">משכורת נטו (₪)</label><input id="lm-salary" type="number" placeholder="12000" aria-label="משכורת"></div>
+      <div class="frow"><label for="lm-monthly">החזר חודשי (₪)</label><input id="lm-monthly" type="number" placeholder="2180" aria-label="החזר חודשי"></div>
+      <div class="frow"><label for="lm-lender">גוף מומלץ</label><input id="lm-lender" placeholder="בנק לאומי" aria-label="גוף מומלץ"></div>
+      <div class="frow"><label for="lm-status">סטטוס</label>
+        <select id="lm-status" aria-label="סטטוס">
+          <option value="new">חדש</option>
+          <option value="contacted">בטיפול</option>
+          <option value="pending">ממתין</option>
+          <option value="closed">נסגר</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow"><label for="lm-notes">הערות</label><textarea id="lm-notes" aria-label="הערות" placeholder="הערות נוספות..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn prim" onclick="saveLead()">שמור ליד</button>
+      <button class="btn" onclick="closeModal('modalLead')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalLender">
+  <div class="modal">
+    <h2 id="lenderModalTitle">גוף מממן חדש</h2>
+    <div class="sub">הזן פרטי הגוף</div>
+    <div class="g2">
+      <div class="frow"><label for="ldm-name">שם *</label><input id="ldm-name" placeholder="בנק לאומי" aria-label="שם גוף"></div>
+      <div class="frow"><label for="ldm-type">סוג</label>
+        <select id="ldm-type" aria-label="סוג גוף">
+          <option>בנק מסחרי</option><option>חברת מימון</option><option>ליסינג</option><option>ביטוח ומימון</option>
+        </select>
+      </div>
+      <div class="frow"><label for="ldm-rate">ריבית שנתית %</label><input id="ldm-rate" type="number" step="0.1" placeholder="4.9" aria-label="ריבית"></div>
+      <div class="frow"><label for="ldm-minSalary">משכורת מינ' (₪)</label><input id="ldm-minSalary" type="number" placeholder="7000" aria-label="משכורת מינימלית"></div>
+      <div class="frow"><label for="ldm-maxDti">יחס חוב/הכנסה מקס'</label><input id="ldm-maxDti" type="number" placeholder="45" aria-label="יחס חוב הכנסה מקסימלי"></div>
+      <div class="frow"><label for="ldm-color">צבע</label>
+        <select id="ldm-color" aria-label="צבע גוף">
+          <option value="#00D4AA">ירוק-ים</option>
+          <option value="#4D9EFF">כחול</option>
+          <option value="#F5A623">כתום</option>
+          <option value="#A78BFA">סגול</option>
+          <option value="#FF4D6D">אדום</option>
+          <option value="#52C97A">ירוק</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn prim" onclick="saveLender()">שמור גוף</button>
+      <button class="btn" onclick="closeModal('modalLender')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalUser">
+  <div class="modal">
+    <h2>משתמש חדש</h2>
+    <div class="sub">הגדר משתמש ותפקיד</div>
+    <div class="g2">
+      <div class="frow"><label for="um-name">שם מלא *</label><input id="um-name" aria-label="שם מלא" placeholder="שם מלא"></div>
+      <div class="frow"><label for="um-email">מייל *</label><input id="um-email" type="email" aria-label="מייל" placeholder="user@karkara.co.il" style="direction:ltr"></div>
+      <div class="frow"><label for="um-role">תפקיד</label>
+        <input type="hidden" id="um-role" value="super">
+      </div>
+      <div class="frow"><label for="um-pass">סיסמה זמנית</label><input id="um-pass" type="password" aria-label="סיסמה זמנית" placeholder="סיסמה זמנית"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn prim" onclick="saveUser()">הוסף משתמש</button>
+      <button class="btn" onclick="closeModal('modalUser')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA — LocalStorage backed
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+//  🔌 SUPABASE READY — להחלפה עתידית
+//  כשרוצים לעבור ל-Supabase:
+//  1. npm install @supabase/supabase-js
+//  2. const supabase = createClient(URL, KEY)
+//  3. החלף saveDB() ב: await supabase.from('leads').upsert(DB.leads)
+//  4. החלף loadDB() ב: const {data} = await supabase.from('leads').select()
+// ══════════════════════════════════════════
+
+const STORAGE_KEY = 'karkara_bo_v1';
+let DB = loadDB();
+let currentUser = null;
+let leadFilter = 'all';
+let pendingImport = [];
+let editingLead = null;
+let editingLender = null;
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    leads: [],
+    lenders: [],
+    users: [
+      {id:1, name:'אדמין ראשי', email:'admin@karkara.co.il', role:'super', pass:'Admin123!', initials:'אד', color:'#F5A623', twoFa:'050-123-4567'},
+
+    ],
+    activityLog: [],
+    seo: {title:'מימון רכב חכם | כרכרה — השווה 14 גופים', desc:'מחשבון מימון רכב חינמי — ריביות, השוואת הצעות מ-14 גופים מממנים. חוסך אלפי שקלים.', canonical:'https://karkara.co.il/'},
+  };
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+  } catch(e) {
+    showToast('⚠ שגיאה בשמירה — אחסון מלא', true);
+    return;
+  }
+  const el = document.getElementById('lastSaved');
+  if (el) {
+    el.textContent = 'נשמר אוטומטית ' + new Date().toLocaleTimeString('he-IL');
+    el.style.color = 'var(--teal)';
+    setTimeout(() => { if(el) el.style.color = ''; }, 2000);
+  }
+}
+
+function addLog(action, details='') {
+  const u = currentUser ? currentUser.name : 'System';
+  DB.activityLog.unshift({
+    time: new Date().toLocaleString('he-IL'),
+    user: u,
+    action,
+    details,
+    dot: '#00D4AA'
+  });
+  if (DB.activityLog.length > 200) DB.activityLog.pop();
+  saveDB();
+  if (document.getElementById('pg-log').classList.contains('on')) renderLog();
+}
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+const ROLES = {
+  super: {label:'אדמין ראשי', pillClass:'role-super', color:'#F5A623'},
+};
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('loginPass').value;
+  const user  = DB.users.find(u => u.email.toLowerCase() === email && u.pass === pass);
+  if (!user) {
+    document.getElementById('loginErr').style.display = 'block';
+    return;
+  }
+  document.getElementById('loginErr').style.display = 'none';
+  loginSuccess(user);
+}
+
+function quickLogin(roleKey) {
+  const user = DB.users.find(u => u.role === roleKey);
+  if (user) loginSuccess(user);
+}
+
+function loginSuccess(user) {
+  currentUser = user;
+  sessionStorage.setItem('karkara_user_id', user.id);
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+  applyUserUI();
+  refreshAll();
+  addLog('התחבר למערכת');
+  showToast('ברוך הבא, ' + user.name + ' ✓');
+}
+
+function doLogout() {
+  addLog('התנתק מהמערכת');
+  currentUser = null;
+  sessionStorage.removeItem('karkara_user_id');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function applyUserUI() {
+  if (!currentUser) return;
+  const r = ROLES[currentUser.role];
+  document.getElementById('tbAv').textContent = currentUser.initials;
+  document.getElementById('tbAv').style.background = currentUser.color;
+  document.getElementById('tbRolePill').textContent = r.label;
+  document.getElementById('tbRolePill').className = 'tb-role-pill ' + r.pillClass;
+  document.getElementById('noticeUser').textContent = currentUser.name;
+
+  const revEl = document.getElementById('dm-rev');
+  if (revEl) revEl.textContent = formatMoney(calcRevenue());
+}
+
+function toggleDrop() {
+  const d = document.getElementById('userDrop');
+  d.style.display = d.style.display === 'block' ? 'none' : 'block';
+  d.innerHTML = '<div style="font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px">החלף משתמש</div>' +
+    DB.users.map(u => `<div class="ud-user ${currentUser&&u.id===currentUser.id?'active-u':''}" onclick="quickLogin_from_drop(${u.id})">
+      <div class="ud-av" style="background:${u.color}">${u.initials}</div>
+      <div><div class="ud-name">${u.name}</div><div class="ud-role">${ROLES[u.role].label}</div></div>
+    </div>`).join('');
+}
+
+function quickLogin_from_drop(id) { document.getElementById("userDrop").style.display="none"; }
+
+document.addEventListener('click', e => {
+  const d = document.getElementById('userDrop');
+  if (d && !d.contains(e.target) && !document.getElementById('tbAv').contains(e.target))
+    d.style.display = 'none';
+});
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function nav(id, el) {
+
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.si').forEach(s => s.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if (el) el.classList.add('on');
+  const navId = 'si-'+id;
+  const navEl = document.getElementById(navId);
+  if (navEl) navEl.classList.add('on');
+  if (id==='leads') renderLeads();
+  if (id==='lenders') renderLenders();
+  if (id==='users') renderUsers();
+  if (id==='log') renderLog();
+  if (id==='dash') refreshDash();
+}
+
+function switchMod(idx, btn) {
+  document.querySelectorAll('.tb-mod').forEach((m,i) => m.classList.toggle('on', i===idx));
+  const pages = ['dash','leads','lenders','seo','security','cms'];
+  nav(pages[idx]);
+}
+
+// ══════════════════════════════════════════
+//  LEADS
+// ══════════════════════════════════════════
+const SL = {
+  new: '<span class="tag tok">חדש</span>',
+  contacted: '<span class="tag tblue">בטיפול</span>',
+  pending: '<span class="tag twarn">ממתין</span>',
+  closed: '<span class="tag tpurp">נסגר</span>',
+};
+
+function renderLeads() {
+  const canPhone = true;
+  const q = (document.getElementById('leadSearch')||{}).value||'';
+  const shown = DB.leads.filter(l =>
+    (leadFilter==='all' || l.status===leadFilter) &&
+    (!q || l.name.includes(q) || (l.phone||'').includes(q) || (l.lender||'').includes(q) || (l.notes||'').includes(q))
+  );
+  const tbody = document.getElementById('leadsTable');
+  const empty = document.getElementById('leadsEmpty');
+  document.getElementById('leadsSub').textContent = DB.leads.length + ' לידים';
+  const newCount = DB.leads.filter(l=>l.status==='new').length;
+  const badge = document.getElementById('siBadgeLeads');
+  if (badge) badge.textContent = newCount;
+
+  if (!DB.leads.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = shown.map((l,i) => {
+    const phone = canPhone ? `<span style="direction:ltr;display:inline-block;font-family:var(--mono);font-size:11px">${l.phone||'—'}</span>`
+      : `<span style="font-family:var(--mono);color:var(--text3);font-size:11px">${(l.phone||'').replace(/(\d{3})-?(\d{3})-?(\d{4})/, '$1-***-$3')}</span>`;
+    return `<tr>
+      <td style="color:var(--text);font-weight:500">${l.name}</td>
+      <td>${phone}</td>
+      <td style="font-family:var(--mono)">₪${parseInt(l.budget||0).toLocaleString()}</td>
+      <td style="font-size:11px">${l.lender||'—'}</td>
+      <td style="color:var(--teal);font-family:var(--mono)">₪${parseInt(l.monthly||0).toLocaleString()}</td>
+      <td>${SL[l.status]||SL.new}</td>
+      <td style="color:var(--text3);font-size:11px">${l.date||'—'}</td>
+      <td>
+        <button class="btn prim" style="font-size:10px;padding:3px 8px" onclick="nextStatus(${DB.leads.indexOf(l)})">עדכן</button>
+        <button class="btn" style="font-size:10px;padding:3px 8px" onclick="editLead(${DB.leads.indexOf(l)})">ערוך</button>
+        <button class="btn danger" style="font-size:10px;padding:3px 8px" onclick="deleteLead(${DB.leads.indexOf(l)})">מחק</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function nextStatus(idx) {
+  const s = ['new','contacted','pending','closed'];
+  const l = DB.leads[idx];
+  l.status = s[(s.indexOf(l.status)+1)%s.length];
+  addLog('עדכן סטטוס', l.name + ' → ' + l.status);
+  saveDB(); renderLeads(); refreshDash();
+}
+
+function deleteLead(idx) {
+  if (!confirm('למחוק ליד זה?')) return;
+  const l = DB.leads.splice(idx, 1)[0];
+  addLog('מחק ליד', l.name);
+  saveDB(); renderLeads(); refreshDash();
+  showToast('ליד נמחק ✓');
+}
+
+function editLead(idx) {
+  editingLead = idx;
+  const l = DB.leads[idx];
+  document.getElementById('leadModalTitle').textContent = 'עריכת ליד';
+  document.getElementById('lm-name').value = l.name||'';
+  document.getElementById('lm-phone').value = l.phone||'';
+  document.getElementById('lm-budget').value = l.budget||'';
+  document.getElementById('lm-down').value = l.down||'';
+  document.getElementById('lm-salary').value = l.salary||'';
+  document.getElementById('lm-monthly').value = l.monthly||'';
+  document.getElementById('lm-lender').value = l.lender||'';
+  document.getElementById('lm-status').value = l.status||'new';
+  document.getElementById('lm-notes').value = l.notes||'';
+  document.getElementById('modalLead').classList.add('open');
+}
+
+function openLeadModal() {
+  editingLead = null;
+  document.getElementById('leadModalTitle').textContent = 'ליד חדש';
+  ['lm-name','lm-phone','lm-budget','lm-down','lm-salary','lm-monthly','lm-lender','lm-notes'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('lm-status').value = 'new';
+  document.getElementById('modalLead').classList.add('open');
+}
+
+function saveLead() {
+  const name  = document.getElementById('lm-name').value.trim();
+  const phone = document.getElementById('lm-phone').value.trim();
+  if (!name)  { showToast('שם חובה', true); return; }
+  if (!phone) { showToast('טלפון חובה', true); return; }
+  const phoneOk = /^0[0-9]{1,2}-?[0-9]{3}-?[0-9]{4}$/.test(phone.replace(/[\s-]/g,''));
+  if (!phoneOk) { showToast('מספר טלפון לא תקין (05X-XXX-XXXX)', true); return; }
+  const lead = {
+    name, phone,
+    budget: document.getElementById('lm-budget').value||0,
+    down: document.getElementById('lm-down').value||0,
+    salary: document.getElementById('lm-salary').value||0,
+    monthly: document.getElementById('lm-monthly').value||0,
+    lender: document.getElementById('lm-lender').value||'',
+    status: document.getElementById('lm-status').value,
+    notes: document.getElementById('lm-notes').value||'',
+    date: new Date().toLocaleDateString('he-IL'),
+    id: editingLead !== null ? DB.leads[editingLead].id : Date.now(),
+  };
+  if (editingLead !== null) {
+    DB.leads[editingLead] = lead;
+    addLog('עדכן ליד', name);
+  } else {
+    DB.leads.unshift(lead);
+    addLog('הוסיף ליד', name);
+  }
+  saveDB(); closeModal('modalLead'); renderLeads(); refreshDash();
+  showToast('ליד נשמר ✓');
+}
+
+function setLF(f, btn) {
+  leadFilter = f;
+  document.querySelectorAll('#pg-leads .pg-acts .btn').forEach(b => {
+    b.style.background = ''; b.style.color = '';
+  });
+  btn.style.background = 'var(--teal)'; btn.style.color = '#000';
+  renderLeads();
+}
+
+// ══════════════════════════════════════════
+//  LENDERS
+// ══════════════════════════════════════════
+function renderLenders() {
+  const el = document.getElementById('lendersList');
+  const empty = document.getElementById('lendersEmpty');
+  if (!DB.lenders.length) { el.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  el.innerHTML = DB.lenders.map((l,i) => `
+    <div class="lend-card">
+      <div class="lico" style="background:${l.color||'#00D4AA'}">${(l.name||'?')[0]}${(l.name||'?')[1]||''}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">${l.name}</div><div style="font-size:10px;color:var(--text3)">${l.type||'גוף מימון'}</div></div>
+      <div style="display:flex;gap:18px;margin-left:8px">
+        <div style="text-align:center"><div style="font-size:14px;font-weight:500;color:var(--teal);font-family:var(--mono)">${l.rate||'?'}%</div><div style="font-size:9px;color:var(--text3)">ריבית</div></div>
+        <div style="text-align:center"><div style="font-size:14px;font-weight:500;color:var(--text);font-family:var(--mono)">${DB.leads.filter(ld=>ld.lender===l.name).length}</div><div style="font-size:9px;color:var(--text3)">לידים</div></div>
+      </div>
+      <input type="number" value="${l.rate||0}" step="0.1" aria-label="ריבית ${l.name}"
+        style="width:54px;padding:4px 7px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);font-size:11px;color:var(--text);font-family:var(--mono);text-align:center"
+        onchange="DB.lenders[${i}].rate=parseFloat(this.value);saveDB();addLog('עדכן ריבית','${l.name} → '+this.value+'%');showToast('ריבית עודכנה ✓')">
+      <div class="tog ${l.active!==false?'on':''}" onclick="DB.lenders[${i}].active=!DB.lenders[${i}].active;this.classList.toggle('on');saveDB();addLog('שינה פעילות גוף','${l.name}');showToast('גוף עודכן ✓')"></div>
+      <button class="btn danger" style="font-size:10px;padding:3px 8px" onclick="deleteLender(${i})">מחק</button>
+    </div>`).join('');
+}
+
+function openLenderModal() {
+  editingLender = null;
+  ['ldm-name','ldm-rate','ldm-minSalary','ldm-maxDti'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('lenderModalTitle').textContent = 'גוף מממן חדש';
+  document.getElementById('modalLender').classList.add('open');
+}
+
+function saveLender() {
+  const name = document.getElementById('ldm-name').value.trim();
+  if (!name) { showToast('שם חובה', true); return; }
+  const rate = parseFloat(document.getElementById('ldm-rate').value);
+  if (!rate || rate < 0.1 || rate > 30) { showToast('ריבית חייבת להיות בין 0.1% ל-30%', true); return; }
+  const lender = {
+    name, type: document.getElementById('ldm-type').value,
+    rate: parseFloat(document.getElementById('ldm-rate').value)||0,
+    minSalary: parseInt(document.getElementById('ldm-minSalary').value)||0,
+    maxDti: parseInt(document.getElementById('ldm-maxDti').value)||50,
+    color: document.getElementById('ldm-color').value,
+    active: true,
+    id: Date.now(),
+  };
+  DB.lenders.push(lender);
+  addLog('הוסיף גוף מממן', name);
+  saveDB(); closeModal('modalLender'); renderLenders();
+  showToast('גוף נשמר ✓');
+}
+
+function deleteLender(idx) {
+  if (!confirm('למחוק גוף זה?')) return;
+  const l = DB.lenders.splice(idx,1)[0];
+  addLog('מחק גוף מממן', l.name);
+  saveDB(); renderLenders();
+  showToast('גוף נמחק ✓');
+}
+
+function loadDefaultLenders() {
+  const defaults = [
+    {name:'בנק לאומי',type:'בנק מסחרי',rate:4.9,minSalary:8000,maxDti:40,color:'#00D4AA',active:true},
+    {name:'בנק הפועלים',type:'בנק מסחרי',rate:5.2,minSalary:7000,maxDti:45,color:'#4D9EFF',active:true},
+    {name:'מזרחי-טפחות',type:'בנק מסחרי',rate:5.5,minSalary:6500,maxDti:42,color:'#A78BFA',active:true},
+    {name:'ליסינג לאומי',type:'ליסינג',rate:4.5,minSalary:9000,maxDti:38,color:'#F5A623',active:true},
+    {name:'מימון ישיר',type:'חברת מימון',rate:6.9,minSalary:5000,maxDti:50,color:'#FF4D6D',active:true},
+    {name:'כלל מימון',type:'ביטוח ומימון',rate:5.8,minSalary:6000,maxDti:44,color:'#52C97A',active:true},
+  ];
+  DB.lenders = defaults.map((l,i)=>({...l,id:Date.now()+i}));
+  addLog('טעינת גופי ברירת מחדל','6 גופים');
+  saveDB(); renderLenders(); refreshDash();
+  showToast('6 גופים נטענו ✓');
+}
+
+// ══════════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════════
+function renderUsers() {
+  document.getElementById('usersCard').innerHTML =
+    `<div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>משתמשים פעילים (${DB.users.length})</div>
+    <button class="btn" onclick="openPassModal()" style="font-size:11px">🔑 שנה סיסמה</button></div>` +
+    DB.users.map((u,i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="width:34px;height:34px;border-radius:50%;background:${u.color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000">${u.initials}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">${u.name}</div><div style="font-size:10px;color:var(--text3)">${u.email}</div></div>
+        <select aria-label="תפקיד ${u.name}" style="padding:4px 8px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);font-size:11px;color:var(--text);font-family:var(--sans)"
+          onchange="DB.users[${i}].role=this.value;saveDB();applyUserUI();addLog('שינה תפקיד','${u.name} → '+this.value);showToast('תפקיד עודכן ✓')">
+          <option value="super" ${u.role==='super'?'selected':''}>סופר אדמין</option>
+          <option value="manager" ${u.role==='manager'?'selected':''}>מנהל</option>
+          <option value="agent" ${u.role==='agent'?'selected':''}>נציג</option>
+        </select>
+        ${u.id !== (currentUser&&currentUser.id) ? `<button class="btn danger" style="font-size:10px;padding:3px 8px" onclick="deleteUser(${i})">מחק</button>` : ''}
+      </div>`).join('');
+}
+
+function openUserModal() { document.getElementById('modalUser').classList.add('open'); }
+
+function saveUser() {
+  const name = document.getElementById('um-name').value.trim();
+  const email = document.getElementById('um-email').value.trim();
+  if (!name || !email) { showToast('שם ומייל חובה', true); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('כתובת מייל לא תקינה', true); return; }
+  if (DB.users.find(u => u.email.toLowerCase() === email.toLowerCase())) { showToast('מייל כבר קיים במערכת', true); return; }
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const colors = ['#00D4AA','#4D9EFF','#F5A623','#A78BFA','#FF4D6D'];
+  DB.users.push({
+    id: Date.now(), name, email,
+    role: document.getElementById('um-role').value,
+    pass: document.getElementById('um-pass').value||'Pass123!',
+    initials, color: colors[DB.users.length % colors.length],
+    twoFa: '050-000-0000',
+  });
+  addLog('הוסיף משתמש', name);
+  saveDB(); closeModal('modalUser'); renderUsers();
+  showToast('משתמש נוסף ✓');
+}
+
+function deleteUser(idx) {
+  if (!confirm('למחוק משתמש זה?')) return;
+  const u = DB.users.splice(idx,1)[0];
+  addLog('מחק משתמש', u.name);
+  saveDB(); renderUsers();
+  showToast('משתמש נמחק ✓');
+}
+
+// ══════════════════════════════════════════
+//  LOG
+// ══════════════════════════════════════════
+function renderLog() {
+  const el = document.getElementById('logCard');
+  if (!DB.activityLog.length) {
+    el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3);font-size:12px">אין פעילות עדיין</div>';
+    return;
+  }
+  el.innerHTML = DB.activityLog.slice(0,100).map(l => `
+    <div class="log-row">
+      <div class="ldot" style="background:${l.dot||'#00D4AA'}"></div>
+      <div class="ltime">${l.time}</div>
+      <div class="ltext"><span class="luser">${l.user}</span> — ${l.action}${l.details?' ('+l.details+')':''}</div>
+    </div>`).join('');
+}
+
+function clearLog() {
+  if (!confirm('למחוק את כל הלוג?')) return;
+  DB.activityLog = [];
+  saveDB(); renderLog();
+  showToast('לוג נוקה ✓');
+}
+
+function exportLog() {
+  const csv = 'זמן,משתמש,פעולה,פרטים\n' +
+    DB.activityLog.map(l => `"${l.time}","${l.user}","${l.action}","${l.details||''}"`).join('\n');
+  downloadStr(csv, 'karkara-log.csv', 'text/csv');
+  showToast('לוג יוצא ✓');
+}
+
+// ══════════════════════════════════════════
+//  IMPORT / EXPORT
+// ══════════════════════════════════════════
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => parseImport(e.target.result, file.name);
+  reader.readAsText(file, 'UTF-8');
+}
+
+function handleDrop(e, type) {
+  e.preventDefault();
+  document.getElementById('importZone').classList.remove('over');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => parseImport(ev.target.result, file.name);
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseImport(text, filename) {
+  try {
+    if (filename.endsWith('.json')) {
+      pendingImport = JSON.parse(text);
+    } else {
+      const clean = text.replace(/^\uFEFF/, '').trim();
+      const lines = clean.split(/\r?\n/);
+      const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+      pendingImport = lines.slice(1).filter(l=>l.trim()).map(line => {
+        // Handle quoted fields with commas inside
+        const vals = [];
+        let cur = '', inQ = false;
+        for (const ch of line + ',') {
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { vals.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        const obj = {};
+        headers.forEach((h,i) => obj[h] = vals[i]||'');
+        if (!obj.date) obj.date = new Date().toLocaleDateString('he-IL');
+        if (!obj.status) obj.status = 'new';
+        if (!obj.id) obj.id = Date.now() + Math.random();
+        return obj;
+      }).filter(l => l.name && l.name.trim());
+    }
+    const prev = document.getElementById('importPreview');
+    prev.innerHTML = `<div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;margin-top:10px;font-size:12px;color:var(--teal)">✓ נמצאו <strong>${pendingImport.length}</strong> רשומות — לחץ "אשר ייבוא"</div>`;
+    showToast('קובץ נטען — ' + pendingImport.length + ' שורות ✓');
+  } catch(err) {
+    showToast('שגיאת פרסור קובץ', true);
+  }
+}
+
+function confirmImport() {
+  if (!pendingImport.length) { showToast('אין נתונים לייבוא', true); return; }
+  DB.leads = [...DB.leads, ...pendingImport];
+  addLog('ייבא נתונים', pendingImport.length + ' לידים');
+  saveDB(); pendingImport = [];
+  document.getElementById('importPreview').innerHTML = '';
+  const imported = DB.leads.length;
+  refreshAll();
+  showToast(imported + ' לידים יובאו בהצלחה ✓');
+}
+
+function loadDemoLeads() {
+  const demo = [
+    {name:'דוד כהן',phone:'050-123-4567',budget:120000,monthly:2180,lender:'בנק לאומי',status:'new',date:today()},
+    {name:'שירה לוי',phone:'052-987-6543',budget:85000,monthly:2640,lender:'מזרחי-טפחות',status:'contacted',date:today()},
+    {name:'מוחמד עואד',phone:'054-555-1234',budget:150000,monthly:2720,lender:'ליסינג לאומי',status:'closed',date:today()},
+    {name:'רחל גרין',phone:'053-777-8889',budget:95000,monthly:2190,lender:'בנק הפועלים',status:'pending',date:today()},
+    {name:'יוסי אברהם',phone:'058-444-3322',budget:110000,monthly:2050,lender:'בנק לאומי',status:'new',date:today()},
+    {name:'נועה שפירא',phone:'050-666-5544',budget:200000,monthly:3410,lender:'ליסינג לאומי',status:'contacted',date:today()},
+    {name:'מיכל כץ',phone:'054-222-1100',budget:130000,monthly:2380,lender:'בנק לאומי',status:'new',date:today()},
+    {name:'אורן לוי',phone:'052-333-4455',budget:175000,monthly:2950,lender:'מזרחי-טפחות',status:'closed',date:today()},
+    {name:'ריבה קוהן',phone:'050-888-9900',budget:90000,monthly:1980,lender:'מימון ישיר',status:'new',date:today()},
+    {name:'אחמד נסאר',phone:'054-111-2233',budget:145000,monthly:2630,lender:'כלל מימון',status:'contacted',date:today()},
+  ].map(l=>({...l,id:Date.now()+Math.random()}));
+  DB.leads = [...DB.leads, ...demo];
+  addLog('טעינת לידים לדמו', '10 לידים');
+  saveDB(); refreshAll();
+  showToast('10 לידי דמו נטענו ✓');
+}
+
+function loadAllDemo() {
+  loadDemoLeads();
+  if (!DB.lenders.length) loadDefaultLenders();
+}
+
+function today() { return new Date().toLocaleDateString('he-IL'); }
+
+function exportLeads() {
+  const fmt = document.getElementById('exportFormat').value;
+  const data = DB.leads;
+  if (fmt === 'json') {
+    downloadStr(JSON.stringify(data, null, 2), 'karkara-leads.json', 'application/json');
+  } else {
+    const headers = ['name','phone','budget','monthly','lender','status','date','notes'];
+    const csv = headers.join(',') + '\n' +
+      data.map(l => headers.map(h => `"${(l[h]||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+    downloadStr(csv, 'karkara-leads.csv', 'text/csv');
+  }
+  addLog('ייצוא לידים', data.length + ' רשומות');
+  showToast('ייצוא הושלם ✓');
+}
+
+function exportLenders() {
+  downloadStr(JSON.stringify(DB.lenders, null, 2), 'karkara-lenders.json', 'application/json');
+  addLog('ייצוא גופים מממנים');
+  showToast('ייצוא גופים הושלם ✓');
+}
+
+function exportAll() {
+  downloadStr(JSON.stringify(DB, null, 2), 'karkara-full-export.json', 'application/json');
+  addLog('ייצוא כל הנתונים');
+  showToast('ייצוא מלא הושלם ✓');
+}
+
+function downloadTemplate() {
+  const csv = 'name,phone,budget,lender,monthly,status\nדוד כהן,050-123-4567,120000,בנק לאומי,2180,new';
+  downloadStr(csv, 'karkara-template.csv', 'text/csv');
+}
+
+function downloadStr(str, name, type) {
+  const blob = new Blob(['\uFEFF'+str], {type: type+';charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+// ══════════════════════════════════════════
+//  SEO
+// ══════════════════════════════════════════
+function updSerp() {
+  const t = document.getElementById('seoTitle').value;
+  const d = document.getElementById('seoDesc').value;
+  document.getElementById('serpTitle').textContent = t;
+  const kws = ['חינמי','ריביות','חוסך','השוואת'];
+  let h = d; kws.forEach(k => { h = h.replace(new RegExp(k,'g'), `<strong>${k}</strong>`); });
+  document.getElementById('serpDesc').innerHTML = h;
+}
+
+function countSeo(el, max, countId) {
+  const n = el.value.length;
+  const el2 = document.getElementById(countId);
+  if (!el2) return;
+  el2.textContent = n + ' / ' + max;
+  el2.style.color = n > max ? 'var(--red)' : n > max*0.8 ? 'var(--amber)' : 'var(--teal)';
+}
+
+function applyAI(idx) {
+  const titles = [
+    'כרכרה — מימון רכב: השווה ריביות מ-14 בנקים וחברות',
+    'מחשבון מימון רכב חינמי | ריביות נמוכות | כרכרה',
+  ];
+  document.getElementById('seoTitle').value = titles[idx];
+  updSerp(); countSeo(document.getElementById('seoTitle'), 60, 'seoTitleCount');
+  showToast('כותרת AI הוחלה ✓');
+}
+
+function saveSeo() {
+  DB.seo = {
+    title: document.getElementById('seoTitle').value,
+    desc: document.getElementById('seoDesc').value,
+    canonical: document.getElementById('seoCanonical').value,
+  };
+  addLog('עדכן SEO', 'מטא תגיות ותיאור');
+  saveDB(); showToast('SEO נשמר ✓');
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function calcRevenue() {
+  return DB.leads.filter(l=>l.status==='closed').length * 500;
+}
+
+function formatMoney(n) {
+  return '₪' + n.toLocaleString('he-IL');
+}
+
+function refreshDash() {
+  const total = DB.leads.length;
+  const closed = DB.leads.filter(l=>l.status==='closed').length;
+  const newL = DB.leads.filter(l=>l.status==='new').length;
+  const activeLenders = DB.lenders.filter(l=>l.active!==false).length;
+  const rev = calcRevenue();
+
+  document.getElementById('dm-leads').textContent = total;
+  document.getElementById('dm-close').textContent = closed;
+  document.getElementById('dm-lenders').textContent = activeLenders;
+  const revEl = document.getElementById('dm-rev');
+  if (revEl && currentUser && currentUser.role !== 'agent') revEl.textContent = formatMoney(rev);
+
+  document.getElementById('dm-leads-t').textContent = newL + ' חדשים';
+  document.getElementById('dm-close-t').textContent = total ? Math.round(closed/total*100)+'% המרה' : '—';
+  document.getElementById('dm-rev-t').textContent = closed + ' סגירות';
+
+  // sidebar bars
+  document.getElementById('sb-leads-n').textContent = total;
+  document.getElementById('sb-close-n').textContent = closed;
+  document.getElementById('sb-rev-n').textContent = formatMoney(rev);
+  document.getElementById('sb-leads-bar').style.width = Math.min(total/50*100,100)+'%';
+  document.getElementById('sb-close-bar').style.width = Math.min(closed/20*100,100)+'%';
+  document.getElementById('sb-rev-bar').style.width = Math.min(rev/20000*100,100)+'%';
+
+  // notif
+  const notifTxt = document.getElementById('notifTxt');
+  const notifDot = document.getElementById('notifDot');
+  if (notifTxt) notifTxt.textContent = newL + ' לידים חדשים';
+  if (notifDot) notifDot.style.display = newL > 0 ? 'block' : 'none';
+  if (document.getElementById('siBadgeLeads')) document.getElementById('siBadgeLeads').textContent = newL;
+
+  document.getElementById('dashSub').textContent = `מבט-על · ${new Date().toLocaleDateString('he-IL')}`;
+
+  // leads table
+  const tbody = document.getElementById('dashLeadsTable');
+  const dashNoLeads = document.getElementById('dashNoLeads');
+  if (!DB.leads.length) { tbody.innerHTML=''; dashNoLeads.style.display='block'; }
+  else {
+    dashNoLeads.style.display='none';
+    tbody.innerHTML = DB.leads.slice(0,5).map(l => `<tr>
+      <td style="color:var(--text)">${l.name}</td>
+      <td style="font-family:var(--mono);font-size:11px">₪${parseInt(l.budget||0).toLocaleString()}</td>
+      <td style="font-size:11px;color:var(--text2)">${l.lender||'—'}</td>
+      <td>${SL[l.status]||SL.new}</td></tr>`).join('');
+  }
+
+  // lenders chart
+  const lChart = document.getElementById('dashLendersChart');
+  if (!DB.lenders.length) {
+    lChart.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">אין גופים — הוסף גופים מממנים</div>';
+  } else {
+    lChart.innerHTML = DB.lenders.slice(0,5).map(l => {
+      const cnt = DB.leads.filter(ld=>ld.lender===l.name).length;
+      const pct = Math.min(cnt/Math.max(...DB.lenders.map(x=>DB.leads.filter(ld=>ld.lender===x.name).length),1)*100,100);
+      return `<div class="bar-row"><div class="bar-top"><span>${l.name}</span><span style="font-family:var(--mono)">${cnt}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${l.color||'var(--teal)'}"></div></div></div>`;
+    }).join('');
+  }
+
+  // alerts
+  const alerts = document.getElementById('dashAlerts');
+  const old = DB.lenders.filter(l => l.active !== false && !l.lastUpdated);
+  const parts = [];
+  if (newL > 0) parts.push(`<div style="display:flex;align-items:center;gap:7px;padding:7px 10px;background:rgba(0,212,170,0.06);border-radius:var(--r);margin-bottom:6px;font-size:12px"><span style="color:var(--teal)">◎</span><span style="color:var(--text2)">${newL} לידים חדשים ממתינים לטיפול</span><span class="tag tok">חדש</span></div>`);
+  if (old.length > 3) parts.push(`<div style="display:flex;align-items:center;gap:7px;padding:7px 10px;background:rgba(245,166,35,0.06);border-radius:var(--r);font-size:12px"><span style="color:var(--amber)">⚠</span><span style="color:var(--text2)">ריביות לא עודכנו לאחרונה</span><span class="tag twarn">בדוק</span></div>`);
+  alerts.innerHTML = parts.join('') || '<div style="color:var(--text3);font-size:12px">הכל תקין ✓</div>';
+
+  // GDPR
+  document.getElementById('gdprTotal').textContent = total;
+  document.getElementById('gdprConsent').textContent = total;
+  document.getElementById('sbDate').textContent = new Date().toLocaleDateString('he-IL');
+}
+
+function saveAll() {
+  saveSeo();
+  saveDB();
+  addLog('שמר הכל');
+  showToast('כל השינויים נשמרו ✓');
+}
+
+function refreshAll() {
+  refreshDash();
+  if (document.getElementById('pg-leads').classList.contains('on')) renderLeads();
+  if (document.getElementById('pg-lenders').classList.contains('on')) renderLenders();
+  if (document.getElementById('pg-users').classList.contains('on')) renderUsers();
+  if (document.getElementById('pg-log').classList.contains('on')) renderLog();
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, isErr=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display='none', 2500);
+}
+
+
+// ══════════════════════════════════════════
+//  CMS — SITE TEXT EDITOR
+// ══════════════════════════════════════════
+let cmsChanges = 0;
+const CMS_KEY = 'karkara_cms_v1';
+
+function loadCMS() {
+  try {
+    const raw = localStorage.getItem(CMS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveCMSData(data) {
+  localStorage.setItem(CMS_KEY, JSON.stringify(data));
+}
+
+function getCMSData() {
+  const data = {};
+  document.querySelectorAll('#pg-cms [id^="cms-"]').forEach(el => {
+    data[el.id] = el.value;
+  });
+  return data;
+}
+
+function restoreCMS() {
+  const saved = loadCMS();
+  Object.entries(saved).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+  cmsLiveHero();
+  cmsLiveCta();
+  // restore steps
+  cmsRenderSteps();
+}
+
+function cmsChange(el, section) {
+  el.classList.add('unsaved');
+  cmsChanges++;
+  const bar = document.getElementById('cmsUnsavedBar');
+  const cnt = document.getElementById('cmsUnsavedCount');
+  if (bar) { bar.classList.add('show'); cnt.textContent = cmsChanges + ' שינויים לא פורסמו'; }
+  const tag = document.getElementById(section.replace('-sec','') + 'SaveTag');
+  if (tag) { tag.textContent = 'לא שמור'; tag.className = 'tag twarn'; }
+}
+
+function cmsCC(el, max, id) {
+  const n = el.value.length;
+  const e = document.getElementById(id);
+  if (!e) return;
+  e.textContent = n + ' / ' + max;
+  e.className = 'cms-char ' + (n > max ? 'over' : n > max*0.8 ? 'warn' : 'ok');
+}
+
+function cmsLiveHero() {
+  const g = id => document.getElementById(id) ? document.getElementById(id).value : '';
+  const s = (id,v) => { const e=document.getElementById(id); if(e) e.innerHTML=v; };
+  const t = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+  s('pv-h1-2', g('cms-hero-l1')+'<br><em style="color:#2A9D8F;font-style:normal">'+g('cms-hero-l2')+'</em><br>'+g('cms-hero-l3'));
+  t('pv-desc2', g('cms-hero-desc').slice(0,80)+'...');
+  t('pv-badge2', g('cms-hero-badge'));
+  const c = document.getElementById('pv-cta-2'); if(c) c.textContent = g('cms-hero-cta1');
+  t('pv-s1n-2',g('cms-s1n')); t('pv-s1l-2',g('cms-s1l'));
+  t('pv-s2n-2',g('cms-s2n')); t('pv-s2l-2',g('cms-s2l'));
+  t('pv-s3n-2',g('cms-s3n')); t('pv-s3l-2',g('cms-s3l'));
+}
+
+function cmsLiveCta() {
+  const g = id => document.getElementById(id) ? document.getElementById(id).value : '';
+  const t = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+  t('cms-pv-cta-h', g('cms-cta-h'));
+  t('cms-pv-cta-sub', g('cms-cta-sub'));
+  const b = document.getElementById('cms-pv-cta-btn'); if(b) b.textContent = g('cms-cta-btn');
+}
+
+function cmsTab(id, btn) {
+  document.querySelectorAll('.cms-tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.cms-tab-pane').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('ctp-'+id).classList.add('on');
+  if (id === 'steps') cmsRenderSteps();
+}
+
+const CMS_STEPS_DEFAULT = [
+  {t:'מזין את הנתונים שלך', p:'משכורת, תקציב, הלוואות קיימות, כמה תרצה לשלם בחודש ולכמה שנים.'},
+  {t:'המערכת מנתחת בשבילך', p:'המחשבון בודק אוטומטית מול 14+ גופים ומחשב את ההחזר החודשי האמיתי שלך בכל אחד.'},
+  {t:'מקבל המלצה ברורה', p:'תראה מי הכי כדאי עבורך, בכמה תחסוך, ואם תרצה — תוכל להשאיר טלפון ונציג יחזור אליך.'},
+];
+
+function cmsRenderSteps() {
+  const el = document.getElementById('cms-steps-cards');
+  if (!el) return;
+  el.innerHTML = CMS_STEPS_DEFAULT.map((s,i) => `
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="cdot" style="background:var(--teal)"></span>שלב ${i+1}</div></div>
+      <div class="cms-g2">
+        <div class="cms-field"><label><span class="cms-path">steps[${i}].title</span>כותרת</label>
+          <input id="cms-step-${i}-title" value="${s.t}" oninput="CMS_STEPS_DEFAULT[${i}].t=this.value;cmsChange(this,'steps')"></div>
+        <div></div>
+        <div class="cms-field" style="grid-column:span 2"><label><span class="cms-path">steps[${i}].description</span>תיאור</label>
+          <textarea id="cms-step-${i}-desc" oninput="CMS_STEPS_DEFAULT[${i}].p=this.value;cmsChange(this,'steps')">${s.p}</textarea></div>
+      </div>
+    </div>`).join('');
+}
+
+function cmsSaveAll() {
+  const data = getCMSData();
+  saveCMSData(data);
+  cmsChanges = 0;
+  const bar = document.getElementById('cmsUnsavedBar');
+  if (bar) bar.classList.remove('show');
+  document.querySelectorAll('.unsaved').forEach(e => e.classList.remove('unsaved'));
+  const tag = document.getElementById('heroSaveTag');
+  if (tag) { tag.textContent = 'שמור'; tag.className = 'tag tok'; }
+  // Save CMS to a dedicated key so index.html can read it
+  localStorage.setItem('karkara_cms_published', JSON.stringify(getCMSData()));
+  addLog('פרסם שינויי CMS', 'כל המלל עודכן');
+  saveDB();
+  showToast('כל המלל פורסם לאוויר ✓');
+}
+
+function cmsReset() {
+  if (!confirm('לאפס את כל המלל לברירת המחדל?')) return;
+  localStorage.removeItem(CMS_KEY);
+  cmsChanges = 0;
+  const bar = document.getElementById('cmsUnsavedBar');
+  if (bar) bar.classList.remove('show');
+  addLog('איפוס CMS', 'כל המלל אופס');
+  showToast('מלל אופס לברירת מחדל ✓');
+}
+
+// Init CMS on load
+function initCMS() {
+  restoreCMS();
+  cmsCC(document.getElementById('cms-hero-desc'), 160, 'cc-hero-desc');
+  cmsCC(document.getElementById('cms-cta-h'), 50, 'cc-cta-h');
+  cmsLiveHero();
+  cmsLiveCta();
+}
+
+
+function openPassModal() { document.getElementById('modalPass').classList.add('open'); }
+
+function changePass() {
+  const old   = document.getElementById('pm-old').value;
+  const nw    = document.getElementById('pm-new').value;
+  const nw2   = document.getElementById('pm-new2').value;
+  if (!old || !nw || !nw2)          { showToast('כל השדות חובה', true); return; }
+  if (old !== currentUser.pass)      { showToast('סיסמה נוכחית שגויה', true); return; }
+  if (nw.length < 8)                 { showToast('סיסמה חדשה — לפחות 8 תווים', true); return; }
+  if (nw !== nw2)                    { showToast('הסיסמאות לא תואמות', true); return; }
+  const idx = DB.users.findIndex(u => u.id === currentUser.id);
+  if (idx > -1) { DB.users[idx].pass = nw; currentUser.pass = nw; }
+  saveDB();
+  addLog('שינוי סיסמה');
+  closeModal('modalPass');
+  ['pm-old','pm-new','pm-new2'].forEach(id => document.getElementById(id).value = '');
+  showToast('סיסמה עודכנה בהצלחה ✓');
+}
+
+// Init SEO fields
+function initSeo() {
+  if (DB.seo) {
+    if (document.getElementById('seoTitle')) document.getElementById('seoTitle').value = DB.seo.title||'';
+    if (document.getElementById('seoDesc')) document.getElementById('seoDesc').value = DB.seo.desc||'';
+    if (document.getElementById('seoCanonical')) document.getElementById('seoCanonical').value = DB.seo.canonical||'';
+    updSerp();
+    countSeo(document.getElementById('seoTitle'),60,'seoTitleCount');
+    countSeo(document.getElementById('seoDesc'),160,'seoDescCount');
+  }
+}
+
+// Close modals on bg click
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+// Check if already logged in
+window.addEventListener('DOMContentLoaded', () => {
+  const uid = sessionStorage.getItem('karkara_user_id');
+  if (uid) {
+    const user = DB.users.find(u => u.id == parseInt(uid));
+    if (user) loginSuccess(user);
+  }
+  initSeo();
+  initCMS();
+});
+</script>
+</body>
+</html>
